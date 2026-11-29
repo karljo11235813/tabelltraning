@@ -433,6 +433,8 @@ function applyLanguage() {
   document.getElementById('landingEnheterDesc').textContent = s.landingEnheterDesc;
   document.getElementById('landingDiagnoserTitle').textContent = s.landingDiagnoserTitle;
   document.getElementById('landingDiagnoserDesc').textContent = s.landingDiagnoserDesc;
+  document.getElementById('landingTicketTitle').textContent = s.landingTicketTitle;
+  document.getElementById('landingTicketDesc').textContent = s.landingTicketDesc;
   document.getElementById('landingBraktrappanTitle').textContent = s.landingBraktrappanTitle;
   document.getElementById('landingBraktrappanDesc').textContent = s.landingBraktrappanDesc;
 
