@@ -10,7 +10,7 @@ import { checkAnswer, parsePointText } from './check.js';
 import { addPracticed, bestTime, loadPracticed, loadRuns, makeRun, saveRun } from './history.js';
 import { createPractice, createTicket } from './run.js';
 import { settingsFrom } from './settings.js';
-import { clockText, feedbackHtml, passHtml, stripHtml, summaryHtml, timeoutHtml } from './view.js';
+import { allowedMistakeHtml, clockText, feedbackHtml, passHtml, stripHtml, summaryHtml, timeoutHtml } from './view.js';
 
 const FLASH_MS = 300; // hur länge ett rätt svar färgar rutan i biljetten
 const GUARD_MS = 600; // ett klick eller Enter precis efter ett fel eller resultatet räknas inte
@@ -45,6 +45,7 @@ let practice = null;
 let practiceCategories = CATEGORY_IDS;
 let chart = null; // { read } när frågan har ett koordinatsystem att klicka i
 let awaitingNext = false; // Öva: svaret visas, nästa klick går vidare
+let awaitingContinue = false; // biljetten: ett tillåtet fel visas, Fortsätt ger nästa fråga
 let startedAt = 0;
 let timerId = null;
 let flashId = null;
@@ -84,10 +85,12 @@ function setMode(next, categories = CATEGORY_IDS) {
 function showStart(nextMode = 'ticket', categories = CATEGORY_IDS) {
   stopClock();
   const total = CATEGORIES.length * settings.per;
-  $('bjTicketDesc').textContent = `Alla ${total} frågor rätt i följd, på högst ${clockText(settings.seconds * 1000)}. Första felet stoppar biljetten.`
+  const m = settings.mistakes;
+  $('bjTicketDesc').textContent = `Alla ${total} frågor rätt, på högst ${clockText(settings.seconds * 1000)}. `
+    + (m === 0 ? 'Första felet stoppar biljetten.' : `Du får göra ${m} fel och får då en ny fråga av samma slag. Fel nummer ${m + 1} stoppar biljetten.`)
     + (settings.official ? '' : ' (Provvärden från adressen: räknas inte som biljett.)');
   const runs = loadRuns(store);
-  renderMath($('bjSummary'), summaryHtml({ runs, practiced: loadPracticed(store), best: bestTime(runs, settings.per, settings.seconds), now: Date.now() }));
+  renderMath($('bjSummary'), summaryHtml({ runs, practiced: loadPracticed(store), best: bestTime(runs, settings.per, settings.seconds, settings.mistakes), now: Date.now() }));
   $('bjOrder').innerHTML = CATEGORIES.map((c) => `<li>${c.name}</li>`).join('');
   setMode(nextMode, categories);
   show(startScreen);
@@ -183,6 +186,10 @@ function incompleteMessage(problem, given) {
 
 function submit() {
   if (performance.now() < guardUntil) return;
+  if (mode === 'ticket' && awaitingContinue) {
+    renderTicket();
+    return;
+  }
   if (mode === 'practice' && awaitingNext) {
     practice.next();
     renderPractice();
@@ -197,7 +204,7 @@ function submit() {
   const result = mode === 'ticket' ? ticket.answer(given) : practice.answer(given);
   if (result === null) return;
   addPracticed(store);
-  if (mode === 'ticket') afterTicketAnswer(result.correct, problem, given);
+  if (mode === 'ticket') afterTicketAnswer(result, problem, given);
   else showPracticeResult(result.correct, problem, given);
 }
 
@@ -217,7 +224,7 @@ inputsEl.addEventListener('keydown', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' || e.repeat || playScreen.hidden) return;
   if (e.target.closest('input, button, a, summary')) return;
-  if ((mode === 'practice' && awaitingNext) || currentProblem()?.point) {
+  if ((mode === 'practice' && awaitingNext) || (mode === 'ticket' && awaitingContinue) || currentProblem()?.point) {
     e.preventDefault();
     submit();
   }
@@ -250,7 +257,7 @@ function showWrong(problem, given) {
 
 function startTicket() {
   mode = 'ticket';
-  ticket = createTicket({ categories: CATEGORY_IDS, per: settings.per, rng: Math.random });
+  ticket = createTicket({ categories: CATEGORY_IDS, per: settings.per, rng: Math.random, maxMistakes: settings.mistakes });
   $('bjQuit').textContent = 'Avbryt';
   timer.hidden = false;
   actions.hidden = false;
@@ -263,8 +270,14 @@ function startTicket() {
   timerId = setInterval(tick, 250);
 }
 
+function mistakesCount() {
+  return ticket.maxMistakes > 0 ? ` · Fel <b>${ticket.mistakes()}</b> av ${ticket.maxMistakes}` : '';
+}
+
 function renderTicket() {
-  counter.innerHTML = `Fråga <b>${ticket.index() + 1}</b> av <b>${ticket.total}</b>`;
+  awaitingContinue = false;
+  actionBtn.textContent = 'Svara';
+  counter.innerHTML = `Fråga <b>${ticket.index() + 1}</b> av <b>${ticket.total}</b>${mistakesCount()}`;
   strip.hidden = false;
   strip.innerHTML = stripHtml(ticket.categoriesDone(), ticket.categoryIndex());
   renderProblem(ticket.current());
@@ -294,10 +307,11 @@ function saveTicketRun(result) {
   return saveRun(store, makeRun({
     ts: Date.now(), per: settings.per, seconds: settings.seconds, official: settings.official,
     result, reached: ticket.index(), total: ticket.total, ms: Math.round(Math.min(elapsed(), settings.seconds * 1000)),
+    mistakes: ticket.mistakes(), maxMistakes: ticket.maxMistakes,
   }));
 }
 
-function afterTicketAnswer(correct, problem, given) {
+function afterTicketAnswer({ correct, stopped }, problem, given) {
   if (correct) {
     if (ticket.status() === 'passed') {
       finishTicket();
@@ -309,12 +323,23 @@ function afterTicketAnswer(correct, problem, given) {
     flashId = setTimeout(() => problemBox.classList.remove('flash-correct'), FLASH_MS);
     return;
   }
-  // Första felet stoppar biljetten. Frågan står kvar med lösningen under.
+  // Ett tillåtet fel: lösningen visas medan klockan går, och Fortsätt ger en ny fråga av samma slag.
+  if (!stopped) {
+    counter.innerHTML = `Fråga <b>${ticket.index() + 1}</b> av <b>${ticket.total}</b>${mistakesCount()}`;
+    showWrong(problem, given);
+    feedback.insertAdjacentHTML('afterbegin', allowedMistakeHtml(ticket.mistakes(), ticket.maxMistakes));
+    awaitingContinue = true;
+    actionBtn.textContent = 'Fortsätt';
+    actionBtn.focus();
+    guardUntil = performance.now() + GUARD_MS;
+    return;
+  }
+  // Felet efter det sista tillåtna stoppar biljetten. Frågan står kvar med lösningen under.
   stopClock();
   timer.hidden = true;
   saveTicketRun('failed');
   strip.innerHTML = stripHtml(ticket.categoriesDone(), null, ticket.categoryIndex());
-  counter.innerHTML = `Fel på fråga <b>${ticket.index() + 1}</b> av <b>${ticket.total}</b> · ${clockText(elapsed())}`;
+  counter.innerHTML = `${ticket.maxMistakes > 0 ? `Fel nummer ${ticket.mistakes()}` : 'Fel'} på fråga <b>${ticket.index() + 1}</b> av <b>${ticket.total}</b> · ${clockText(elapsed())}`;
   showWrong(problem, given);
   actions.hidden = true;
   failActions.hidden = false;
@@ -327,10 +352,10 @@ function finishTicket() {
   stopClock();
   const status = ticket.status();
   const ms = Math.min(elapsed(), settings.seconds * 1000);
-  const before = bestTime(loadRuns(store), settings.per, settings.seconds);
+  const before = bestTime(loadRuns(store), settings.per, settings.seconds, settings.mistakes);
   const saved = saveTicketRun(status === 'passed' ? 'passed' : 'timeout');
   const body = status === 'passed'
-    ? passHtml({ ms, ts: Date.now(), best: before === null ? ms : Math.min(before, ms), official: settings.official, per: settings.per, seconds: settings.seconds, now: Date.now() })
+    ? passHtml({ ms, ts: Date.now(), best: before === null ? ms : Math.min(before, ms), official: settings.official, per: settings.per, seconds: settings.seconds, mistakes: ticket.mistakes(), maxMistakes: ticket.maxMistakes, now: Date.now() })
     : timeoutHtml({ reached: ticket.index(), total: ticket.total, categoryName: nameOf(ticket.current().category) });
   renderMath($('bjResultBody'), body + `<div class="bj-strip bj-strip-result">${stripHtml(ticket.categoriesDone(), null, status === 'passed' ? null : ticket.categoryIndex())}</div>`
     + (saved ? '' : '<p class="bj-sub">Resultatet kunde inte sparas i den här webbläsaren.</p>'));

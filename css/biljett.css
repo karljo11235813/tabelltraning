@@ -116,6 +116,7 @@
 .bj-message { min-height: 1.4em; color: var(--danger); font-weight: 700; }
 .bj-problem .feedback { text-align: left; }
 .bj-problem .fb-text { margin: 6px 0; }
+.bj-mistake-note { margin: 0 0 10px; padding: 8px 12px; font-size: 0.75em; border-radius: 8px; border: 2px solid var(--danger); background: var(--surface); font-weight: 800; color: var(--text); }
 
 /* ---- Resultatet: ska gå att läsa på håll ---- */
 .bj-result { text-align: center; }

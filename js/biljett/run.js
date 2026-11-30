@@ -1,7 +1,9 @@
 // En biljett och en omgång Öva, utan tid och utan DOM: sidan säger när tiden är slut (timeout).
 //
-// Biljetten: kategorierna i ordning, per frågor i rad i varje kategori med olika varianter, och första felet stoppar
-// allt. Öva: de valda kategorierna i ordning, en fråga i taget utan slut, och ett fel stoppar ingenting.
+// Biljetten: kategorierna i ordning, per frågor i rad i varje kategori med olika varianter. Eleven får göra
+// maxMistakes fel: efter ett tillåtet fel kommer en ny fråga av samma slag (samma kategori och variant, nya tal), så
+// att varje kategori ändå klaras med alla sina frågor rätt, och felet efter det sista tillåtna stoppar allt.
+// Öva: de valda kategorierna i ordning, en fråga i taget utan slut, och ett fel stoppar ingenting.
 
 import { shuffle } from '../representationer/random.js';
 import { VARIANTS, generate as generateProblem } from './categories.js';
@@ -19,9 +21,10 @@ export function ticketPlan(categories, per, rng) {
   return categories.flatMap((category) => variantPlan(per, rng).map((variant) => ({ category, variant })));
 }
 
-export function createTicket({ categories, per, rng, generate = generateProblem }) {
+export function createTicket({ categories, per, rng, maxMistakes = 0, generate = generateProblem }) {
   const plan = ticketPlan(categories, per, rng);
   let index = 0;
+  let mistakes = 0;
   let status = 'playing'; // 'playing', 'passed', 'failed', 'timeout'
   let failure = null;
   const draw = () => generate(plan[index].category, rng, plan[index].variant);
@@ -29,6 +32,8 @@ export function createTicket({ categories, per, rng, generate = generateProblem 
 
   return {
     total: plan.length,
+    maxMistakes,
+    mistakes: () => mistakes,
     current: () => current,
     index: () => index,
     status: () => status,
@@ -37,15 +42,21 @@ export function createTicket({ categories, per, rng, generate = generateProblem 
     categoriesDone: () => Math.floor(index / per),
     categoryIndex: () => Math.min(categories.length - 1, Math.floor(index / per)),
 
-    // null när svaret inte räknas (tomt, inte ett tal, eller biljetten är slut).
+    // null när svaret inte räknas (tomt, inte ett tal, eller biljetten är slut). Ett fel ger stopped: true när det
+    // stoppar biljetten; ett tillåtet fel byter frågan mot en ny av samma slag.
     answer(given) {
       if (status !== 'playing') return null;
       const { complete, correct } = checkAnswer(current, given);
       if (!complete) return null;
       if (!correct) {
-        status = 'failed';
-        failure = { problem: current, given, index };
-        return { correct: false };
+        mistakes++;
+        if (mistakes > maxMistakes) {
+          status = 'failed';
+          failure = { problem: current, given, index };
+          return { correct: false, stopped: true };
+        }
+        current = draw();
+        return { correct: false, stopped: false };
       }
       index++;
       if (index === plan.length) status = 'passed';

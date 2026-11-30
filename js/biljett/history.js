@@ -5,9 +5,10 @@ export const RUNS_KEY = 'biljett.samband.runs';
 export const PRACTICED_KEY = 'biljett.samband.practiced';
 const MAX_RUNS = 300;
 
-// ts: när försöket slutade. reached: antal rätta frågor i rad. ms: tiden. result: 'passed', 'failed' eller 'timeout'.
-export function makeRun({ ts, per, seconds, official, result, reached, total, ms }) {
-  return { ts, per, seconds, official, result, reached, total, ms };
+// ts: när försöket slutade. reached: antal klarade frågor. ms: tiden. result: 'passed', 'failed' eller 'timeout'.
+// mistakes: antal fel, maxMistakes: hur många som var tillåtna.
+export function makeRun({ ts, per, seconds, official, result, reached, total, ms, mistakes = 0, maxMistakes = 0 }) {
+  return { ts, per, seconds, official, result, reached, total, ms, mistakes, maxMistakes };
 }
 
 const isRun = (r) => r && typeof r.ts === 'number' && typeof r.result === 'string';
@@ -21,9 +22,11 @@ export function saveRun(store, run) {
   return store.set(RUNS_KEY, [...loadRuns(store), run].slice(-MAX_RUNS));
 }
 
-// Bästa tiden för en klarad biljett med samma värden, eller null.
-export function bestTime(runs, per, seconds) {
-  const times = runs.filter((r) => r.result === 'passed' && r.per === per && r.seconds === seconds).map((r) => r.ms);
+// Bästa tiden för en klarad biljett med samma värden, eller null. Försök från före tillåtna fel har inget maxMistakes.
+export function bestTime(runs, per, seconds, maxMistakes = 0) {
+  const times = runs
+    .filter((r) => r.result === 'passed' && r.per === per && r.seconds === seconds && (r.maxMistakes ?? 0) === maxMistakes)
+    .map((r) => r.ms);
   return times.length ? Math.min(...times) : null;
 }
 
