@@ -3,7 +3,8 @@
 
 import { bubblesSvg } from './bubbles.js';
 import { CATEGORIES } from './categories.js';
-import { givenText, mistakeFor } from './check.js';
+import { checkAnswer, givenText, mistakeFor } from './check.js';
+import { formNote } from './forms.js';
 
 export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -26,9 +27,10 @@ export function whenText(ts, now = Date.now()) {
   return `${d.getDate()} ${MONTHS[d.getMonth()]} ${time}`;
 }
 
-// Raden med elva rutor under biljetten: klara kategorier har ✓, den pågående är markerad, en som föll har ✗.
-export function stripHtml(done, current, failedAt = null) {
-  return CATEGORIES.map((c, i) => {
+// Raden med en ruta per kategori under biljetten: klara kategorier har ✓, den pågående är markerad, en som föll
+// har ✗.
+export function stripHtml(done, current, failedAt = null, categories = CATEGORIES) {
+  return categories.map((c, i) => {
     const state = i < done ? 'is-done' : i === failedAt ? 'is-failed' : i === current ? 'is-current' : '';
     const mark = i < done ? '✓' : i === failedAt ? '✗' : String(i + 1);
     return `<span class="bj-strip-box ${state}" title="${esc(c.name)}">${mark}</span>`;
@@ -40,6 +42,7 @@ export function feedbackHtml(problem, given) {
   const parts = [`<div class="fb-head">Fel. Rätt svar är ${problem.answer}.</div>`];
   if (given) {
     parts.push(`<div class="fb-text">Du svarade ${esc(givenText(problem, given))}.</div>`);
+    if (problem.kind && checkAnswer(problem, given).wrongForm) parts.push(`<div class="fb-text fb-mistake">${formNote(problem)}</div>`);
     const mistake = mistakeFor(problem, given);
     if (mistake) parts.push(`<div class="fb-text fb-mistake">${mistake}</div>`);
   }

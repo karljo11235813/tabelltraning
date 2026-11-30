@@ -1,4 +1,4 @@
-/* Biljett till omprovet — sidans egna stilar. Laddas efter styles.css och decimaltal.css, som ger korten för läget,
+/* Biljetterna (biljett.html, biljett-tal.html) — sidornas egna stilar. Laddas efter styles.css och decimaltal.css, som ger korten för läget,
    kategoriknapparna, rutan med frågan och knapparna. Här finns sidans färger, bubblorna, raden med kategorier,
    rutorna för svaren, resultatet och koordinatsystemets stilar (samma som i diagnoser.css, som inte laddas här). */
 
@@ -70,7 +70,7 @@
 
 /* ---- Under biljetten: raden med elva rutor, som läraren ska kunna se på håll ---- */
 .dt-timer { font-size: clamp(1.8rem, 4.5vw, 2.6rem); }
-.bj-strip { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 6px; margin: 0 0 14px; }
+.bj-strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; margin: 0 0 14px; }
 .bj-strip-box {
   display: flex; align-items: center; justify-content: center;
   height: clamp(30px, 5vw, 44px);
@@ -114,6 +114,19 @@
 .bj-input:disabled { opacity: 0.75; }
 .bj-field-suffix { font-size: 0.8em; color: var(--text-muted); }
 .bj-message { min-height: 1.4em; color: var(--danger); font-weight: 700; }
+/* Svarstyperna i Tal och räkning (js/biljett/inputs.js): bråk, potens, grundpotensform, tid, två tal och flerval. */
+.bj-field-text { font-size: 0.8em; color: var(--text-muted); }
+.bj-input.bj-small { width: clamp(70px, 11vw, 104px); }
+.bj-input.bj-whole { width: clamp(70px, 11vw, 104px); }
+.bj-frac { display: inline-flex; flex-direction: column; align-items: center; gap: 5px; }
+.bj-frac-bar { display: block; width: 100%; height: 3px; border-radius: 2px; background: var(--text); }
+.bj-pow { display: inline-flex; align-items: flex-end; gap: 3px; }
+.bj-math { font-size: 1.05em; padding-bottom: 6px; }
+.bj-input.bj-raised { align-self: flex-start; margin-bottom: 1.1em; font-size: clamp(1.15rem, 2.8vw, 1.7rem); }
+.bj-field.bj-kind-choices { display: block; width: 100%; }
+.bj-choices { width: 100%; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.bj-choices button { justify-content: flex-start; white-space: normal; text-align: left; font-family: "Nunito Sans", sans-serif; font-weight: 700; }
+.bj-choices button[aria-pressed="true"]::after { content: '✓'; margin-left: auto; padding-left: 10px; font-weight: 800; }
 .bj-problem .feedback { text-align: left; }
 .bj-problem .fb-text { margin: 6px 0; }
 .bj-mistake-note { margin: 0 0 10px; padding: 8px 12px; font-size: 0.75em; border-radius: 8px; border: 2px solid var(--danger); background: var(--surface); font-weight: 800; color: var(--text); }

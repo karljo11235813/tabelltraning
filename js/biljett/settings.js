@@ -12,14 +12,15 @@ export const MAX_MISTAKES = 2;
 
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 
-export function settingsFrom(search = '') {
+// defaults är biljettens egna värden (Tal och räkning har andra än Samband och förändring).
+export function settingsFrom(search = '', defaults = { per: PER_CATEGORY, seconds: TIME_SECONDS, mistakes: MAX_MISTAKES }) {
   const params = new URLSearchParams(search);
   const read = (name, fallback, lo, hi) => {
     const n = Number.parseInt(params.get(name) ?? '', 10);
     return Number.isFinite(n) ? clamp(n, lo, hi) : fallback;
   };
-  const per = read('per', PER_CATEGORY, 1, 6);
-  const seconds = read('tid', TIME_SECONDS, 30, 1800);
-  const mistakes = read('fel', MAX_MISTAKES, 0, 5);
-  return { per, seconds, mistakes, official: per === PER_CATEGORY && seconds === TIME_SECONDS && mistakes === MAX_MISTAKES };
+  const per = read('per', defaults.per, 1, 6);
+  const seconds = read('tid', defaults.seconds, 30, 1800);
+  const mistakes = read('fel', defaults.mistakes, 0, 5);
+  return { per, seconds, mistakes, official: per === defaults.per && seconds === defaults.seconds && mistakes === defaults.mistakes };
 }

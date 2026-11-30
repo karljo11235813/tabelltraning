@@ -1,11 +1,12 @@
-// Biljett till omprovet: sidan. Tre skärmar: start (läge, Övas kategorier, historiken), en omgång (biljetten mot
+// Biljettsidan (biljett.html och biljett-tal.html, biljetten väljs i chapters.js). Tre skärmar: start (läge, Övas kategorier, historiken), en omgång (biljetten mot
 // klockan eller Öva utan tid) och biljettens resultat. Ett fel i biljetten visas på omgångens skärm, med frågan kvar.
 // Allt som går att testa utan webbläsare finns i de andra modulerna i mappen.
 
 import { createStore } from '../sant-falskt/storage.js';
 import { drawChart } from '../diagnoser/graph.js';
 import { bubblesSvg } from './bubbles.js';
-import { CATEGORIES, CATEGORY_IDS } from './categories.js';
+import { chapterFor } from './chapters.js';
+import { renderAnswer } from './inputs.js';
 import { checkAnswer, parsePointText } from './check.js';
 import { addPracticed, bestTime, loadPracticed, loadRuns, makeRun, saveRun } from './history.js';
 import { createPractice, createTicket } from './run.js';
@@ -15,7 +16,11 @@ import { allowedMistakeHtml, clockText, feedbackHtml, passHtml, stripHtml, summa
 const FLASH_MS = 300; // hur länge ett rätt svar färgar rutan i biljetten
 const GUARD_MS = 600; // ett klick eller Enter precis efter ett fel eller resultatet räknas inte
 const store = createStore(() => window.localStorage);
-const settings = settingsFrom(window.location.search);
+const chapter = chapterFor(document.body.dataset.ticket);
+const CATEGORIES = chapter.categories;
+const CATEGORY_IDS = CATEGORIES.map((c) => c.id);
+const KEYS = chapter.keys;
+const settings = settingsFrom(window.location.search, chapter.defaults);
 
 const $ = (id) => document.getElementById(id);
 const startScreen = $('bjStart');
@@ -44,6 +49,7 @@ let ticket = null;
 let practice = null;
 let practiceCategories = CATEGORY_IDS;
 let chart = null; // { read } när frågan har ett koordinatsystem att klicka i
+let answerUi = null; // rutorna under frågan (inputs.js)
 let awaitingNext = false; // Öva: svaret visas, nästa klick går vidare
 let awaitingContinue = false; // biljetten: ett tillåtet fel visas, Fortsätt ger nästa fråga
 let startedAt = 0;
@@ -89,8 +95,8 @@ function showStart(nextMode = 'ticket', categories = CATEGORY_IDS) {
   $('bjTicketDesc').textContent = `Alla ${total} frågor rätt, på högst ${clockText(settings.seconds * 1000)}. `
     + (m === 0 ? 'Första felet stoppar biljetten.' : `Du får göra ${m} fel och får då en ny fråga av samma slag. Fel nummer ${m + 1} stoppar biljetten.`)
     + (settings.official ? '' : ' (Provvärden från adressen: räknas inte som biljett.)');
-  const runs = loadRuns(store);
-  renderMath($('bjSummary'), summaryHtml({ runs, practiced: loadPracticed(store), best: bestTime(runs, settings.per, settings.seconds, settings.mistakes), now: Date.now() }));
+  const runs = loadRuns(store, KEYS.runs);
+  renderMath($('bjSummary'), summaryHtml({ runs, practiced: loadPracticed(store, KEYS.practiced), best: bestTime(runs, settings.per, settings.seconds, settings.mistakes), now: Date.now() }));
   $('bjOrder').innerHTML = CATEGORIES.map((c) => `<li>${c.name}</li>`).join('');
   setMode(nextMode, categories);
   show(startScreen);
@@ -144,44 +150,25 @@ function renderProblem(problem) {
     }
     visual.append(stage);
   }
-  inputsEl.innerHTML = '';
-  problem.inputs.forEach((input, i) => {
-    const wrap = document.createElement('label');
-    wrap.className = 'bj-field';
-    if (input.label) wrap.append(Object.assign(document.createElement('span'), { className: 'bj-field-label', textContent: input.label }));
-    const box = document.createElement('input');
-    Object.assign(box, { type: 'text', autocomplete: 'off', spellcheck: false, className: 'bj-input' });
-    box.setAttribute('aria-label', input.label || 'Svar');
-    box.dataset.index = String(i);
-    wrap.append(box);
-    if (input.suffix) wrap.append(Object.assign(document.createElement('span'), { className: 'bj-field-suffix', textContent: input.suffix }));
-    inputsEl.append(wrap);
-  });
-  inputsEl.hidden = problem.inputs.length === 0;
+  answerUi = renderAnswer(inputsEl, problem, renderMath);
+  inputsEl.hidden = !answerUi.visible;
   message.textContent = '';
   feedback.innerHTML = '';
   feedback.className = 'feedback';
   problemBox.classList.remove('flash-correct', 'flash-wrong');
   awaitingNext = false;
-  const first = inputsEl.querySelector('input');
-  if (first) first.focus();
-  else if (document.activeElement) document.activeElement.blur();
+  if (!answerUi.focusFirst() && document.activeElement) document.activeElement.blur();
 }
 
 function givenAnswer(problem) {
   if (problem.point) return { point: chart ? chart.read() : '' };
-  return { values: [...inputsEl.querySelectorAll('input')].map((b) => b.value) };
+  return answerUi.read();
 }
 
 // Ett svar som inte räknas (en tom ruta, inget tal, ingen eller flera punkter) säger vad som saknas.
 function incompleteMessage(problem, given) {
   if (problem.point) return parsePointText(given.point).length > 1 ? 'Sätt ut bara en punkt.' : 'Sätt ut punkten.';
-  const empty = [...inputsEl.querySelectorAll('input')].find((b) => b.value.trim() === '');
-  if (empty) {
-    empty.focus();
-    return problem.inputs.length > 1 ? 'Fyll i alla rutor.' : '';
-  }
-  return 'Skriv svaret som ett tal.';
+  return answerUi.incompleteMessage();
 }
 
 function submit() {
@@ -203,20 +190,26 @@ function submit() {
   }
   const result = mode === 'ticket' ? ticket.answer(given) : practice.answer(given);
   if (result === null) return;
-  addPracticed(store);
+  addPracticed(store, 1, KEYS.practiced);
   if (mode === 'ticket') afterTicketAnswer(result, problem, given);
   else showPracticeResult(result.correct, problem, given);
 }
 
 actionBtn.addEventListener('click', submit);
 
-// Enter i en ruta: till nästa tomma ruta, eller svara när alla är ifyllda.
+// Enter i en ruta: svara när svaret är komplett, annars till nästa tomma ruta. Ett bråk och en tid har rutor som får
+// vara tomma (heltalet, timmarna), så det räcker inte att leta efter första tomma rutan.
 inputsEl.addEventListener('keydown', (e) => {
-  if (e.key !== 'Enter' || e.repeat) return;
+  if (e.key !== 'Enter' || e.repeat || !e.target.closest('input')) return;
   e.preventDefault();
+  if ((mode === 'practice' && awaitingNext) || checkAnswer(currentProblem(), answerUi.read()).complete) {
+    submit();
+    return;
+  }
   const boxes = [...inputsEl.querySelectorAll('input')];
-  const empty = boxes.find((b) => b.value.trim() === '');
-  if (empty && !(mode === 'practice' && awaitingNext)) empty.focus();
+  const isEmpty = (b) => b.value.trim() === '';
+  const next = boxes.slice(boxes.indexOf(e.target) + 1).find(isEmpty) ?? boxes.find(isEmpty);
+  if (next && next !== e.target) next.focus();
   else submit();
 });
 
@@ -224,14 +217,14 @@ inputsEl.addEventListener('keydown', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' || e.repeat || playScreen.hidden) return;
   if (e.target.closest('input, button, a, summary')) return;
-  if ((mode === 'practice' && awaitingNext) || (mode === 'ticket' && awaitingContinue) || currentProblem()?.point) {
+  if ((mode === 'practice' && awaitingNext) || (mode === 'ticket' && awaitingContinue) || currentProblem()?.point || currentProblem()?.kind === 'choices') {
     e.preventDefault();
     submit();
   }
 });
 
 function lockInputs() {
-  inputsEl.querySelectorAll('input').forEach((b) => { b.disabled = true; });
+  answerUi?.lock();
   if (chart) chart.el.style.pointerEvents = 'none';
 }
 
@@ -257,7 +250,7 @@ function showWrong(problem, given) {
 
 function startTicket() {
   mode = 'ticket';
-  ticket = createTicket({ categories: CATEGORY_IDS, per: settings.per, rng: Math.random, maxMistakes: settings.mistakes });
+  ticket = createTicket({ categories: CATEGORY_IDS, per: settings.per, rng: Math.random, maxMistakes: settings.mistakes, generate: chapter.generate });
   $('bjQuit').textContent = 'Avbryt';
   timer.hidden = false;
   actions.hidden = false;
@@ -279,7 +272,7 @@ function renderTicket() {
   actionBtn.textContent = 'Svara';
   counter.innerHTML = `Fråga <b>${ticket.index() + 1}</b> av <b>${ticket.total}</b>${mistakesCount()}`;
   strip.hidden = false;
-  strip.innerHTML = stripHtml(ticket.categoriesDone(), ticket.categoryIndex());
+  strip.innerHTML = stripHtml(ticket.categoriesDone(), ticket.categoryIndex(), null, CATEGORIES);
   renderProblem(ticket.current());
 }
 
@@ -308,7 +301,7 @@ function saveTicketRun(result) {
     ts: Date.now(), per: settings.per, seconds: settings.seconds, official: settings.official,
     result, reached: ticket.index(), total: ticket.total, ms: Math.round(Math.min(elapsed(), settings.seconds * 1000)),
     mistakes: ticket.mistakes(), maxMistakes: ticket.maxMistakes,
-  }));
+  }), KEYS.runs);
 }
 
 function afterTicketAnswer({ correct, stopped }, problem, given) {
@@ -338,7 +331,7 @@ function afterTicketAnswer({ correct, stopped }, problem, given) {
   stopClock();
   timer.hidden = true;
   saveTicketRun('failed');
-  strip.innerHTML = stripHtml(ticket.categoriesDone(), null, ticket.categoryIndex());
+  strip.innerHTML = stripHtml(ticket.categoriesDone(), null, ticket.categoryIndex(), CATEGORIES);
   counter.innerHTML = `${ticket.maxMistakes > 0 ? `Fel nummer ${ticket.mistakes()}` : 'Fel'} på fråga <b>${ticket.index() + 1}</b> av <b>${ticket.total}</b> · ${clockText(elapsed())}`;
   showWrong(problem, given);
   actions.hidden = true;
@@ -352,12 +345,12 @@ function finishTicket() {
   stopClock();
   const status = ticket.status();
   const ms = Math.min(elapsed(), settings.seconds * 1000);
-  const before = bestTime(loadRuns(store), settings.per, settings.seconds, settings.mistakes);
+  const before = bestTime(loadRuns(store, KEYS.runs), settings.per, settings.seconds, settings.mistakes);
   const saved = saveTicketRun(status === 'passed' ? 'passed' : 'timeout');
   const body = status === 'passed'
     ? passHtml({ ms, ts: Date.now(), best: before === null ? ms : Math.min(before, ms), official: settings.official, per: settings.per, seconds: settings.seconds, mistakes: ticket.mistakes(), maxMistakes: ticket.maxMistakes, now: Date.now() })
     : timeoutHtml({ reached: ticket.index(), total: ticket.total, categoryName: nameOf(ticket.current().category) });
-  renderMath($('bjResultBody'), body + `<div class="bj-strip bj-strip-result">${stripHtml(ticket.categoriesDone(), null, status === 'passed' ? null : ticket.categoryIndex())}</div>`
+  renderMath($('bjResultBody'), body + `<div class="bj-strip bj-strip-result">${stripHtml(ticket.categoriesDone(), null, status === 'passed' ? null : ticket.categoryIndex(), CATEGORIES)}</div>`
     + (saved ? '' : '<p class="bj-sub">Resultatet kunde inte sparas i den här webbläsaren.</p>'));
   if (document.activeElement) document.activeElement.blur();
   show(resultScreen);
@@ -384,7 +377,7 @@ $('bjQuit').addEventListener('click', () => {
 function startPractice(categories) {
   mode = 'practice';
   practiceCategories = categories;
-  practice = createPractice({ categories, rng: Math.random });
+  practice = createPractice({ categories, rng: Math.random, generate: chapter.generate });
   $('bjQuit').textContent = 'Avsluta';
   timer.hidden = true;
   actions.hidden = false;
