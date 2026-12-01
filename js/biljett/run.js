@@ -16,13 +16,15 @@ export function variantPlan(per, rng, variants = VARIANTS) {
   return plan.slice(0, per);
 }
 
-// Hela biljetten som en lista: [{ category, variant }, …] i kategoriordning.
-export function ticketPlan(categories, per, rng) {
-  return categories.flatMap((category) => variantPlan(per, rng).map((variant) => ({ category, variant })));
+// Hela biljetten som en lista: [{ category, variant }, …] i kategoriordning. Med ordered kommer varianterna i sin
+// ordning, 0, 1, 2 (Tal och räkning: den enklaste först), annars i slumpad ordning.
+export function ticketPlan(categories, per, rng, ordered = false) {
+  const plan = () => (ordered ? [...Array(per).keys()].map((i) => i % VARIANTS) : variantPlan(per, rng));
+  return categories.flatMap((category) => plan().map((variant) => ({ category, variant })));
 }
 
-export function createTicket({ categories, per, rng, maxMistakes = 0, generate = generateProblem }) {
-  const plan = ticketPlan(categories, per, rng);
+export function createTicket({ categories, per, rng, maxMistakes = 0, generate = generateProblem, orderedVariants = false }) {
+  const plan = ticketPlan(categories, per, rng, orderedVariants);
   let index = 0;
   let mistakes = 0;
   let status = 'playing'; // 'playing', 'passed', 'failed', 'timeout'

@@ -9,6 +9,8 @@
 //   time      [timmar, minuter]          answerValue q i minuter
 //   pair      [tal, tal]                 answerValue [q, q], i vilken ordning som helst
 //   choices   given.choices "ZQR"        answerValue id:na, options [{ id, text, tex? }]
+//   fraction-decimal [täljare, nämnare, decimaltal]  answerValue q med ändlig decimalform, lead = det som står före
+//             likheten ("2^{-3}"); båda delarna ska vara rätt, och ett vanligt fel känns igen i vilken del det än står
 //
 // Rätt värde i fel form (ett oförkortat bråk, 18 · 10^5, 0 h 160 min) är fel men wrongForm, så att lösningen kan
 // säga varför. Vanliga fel är { value }, { sci }, { pair } eller { choices } med text, och jämförs med värdet.
@@ -23,9 +25,10 @@ const trim = (v) => String(v ?? '').trim();
 
 export const FORM_NOTES = {
   simplest: 'Värdet är rätt, men bråket ska vara förkortat så långt det går.',
-  mixed: 'Värdet är rätt, men svaret ska stå i blandad form, till exempel 2 2/3.',
+  mixed: 'Värdet är rätt, men svaret ska stå i blandad form med bråket förkortat, till exempel 2 2/3.',
   sci: 'Värdet är rätt, men i grundpotensform ska talet framför 10 vara minst 1 och mindre än 10.',
   time: 'Värdet är rätt, men minuterna ska vara färre än 60.',
+  'fraction-decimal': 'Värdet är rätt, men bråket ska ha heltal i täljaren och nämnaren.',
 };
 
 export function formNote(problem) {
@@ -56,14 +59,15 @@ export function readFraction(values) {
   return { value: whole.num < 0 ? sub(whole, part) : add(whole, part), whole, num, den };
 }
 
-// Bara heltalsrutan med ett heltal, eller ett förkortat bråk (nämnaren minst 2) med ett heltal framför bara när
-// bråket är äkta. 'mixed' kräver dessutom heltalet när bråket annars vore oegentligt.
+// Bara heltalsrutan med ett heltal, eller ett förkortat bråk med ett heltal framför bara när bråket är äkta. Ett
+// heltal skrivet som 12/1 godtas. 'mixed' kräver dessutom heltalet när bråket annars vore oegentligt.
 export function isFractionForm(fr, form) {
   if (form === 'any') return true;
   if (fr.num === null) return isInt(fr.whole);
-  if (!isInt(fr.num) || !isInt(fr.den) || fr.num.num === 0 || fr.den.num < 2) return false;
+  if (!isInt(fr.num) || !isInt(fr.den) || fr.num.num === 0 || fr.den.num < 1) return false;
   const n = Math.abs(fr.num.num);
   if (gcd(n, fr.den.num) !== 1) return false;
+  if (fr.den.num === 1) return fr.whole === null;
   if (fr.whole !== null) return isInt(fr.whole) && fr.whole.num !== 0 && fr.num.num > 0 && n < fr.den.num;
   return !(form === 'mixed' && n > fr.den.num);
 }
@@ -155,12 +159,19 @@ function read(problem, given) {
       const ids = trim(given.choices);
       return ids === '' ? null : { value: ids, form: true };
     }
+    // [bråket, decimaltalet]. Decimalrutan läses av parseAnswer, så ett bråk där räknas inte som ett svar.
+    case 'fraction-decimal': {
+      const fr = readFraction(['', values[0], values[1]]);
+      const dec = trim(values[2]) === '' ? null : parseAnswer(values[2]);
+      return fr && dec ? { value: [fr.value, dec], form: isInt(fr.num) && isInt(fr.den) } : null;
+    }
     default:
       throw new Error(`Okänd svarstyp: ${problem.kind}`);
   }
 }
 
 function sameValue(problem, a, b) {
+  if (problem.kind === 'fraction-decimal') return eq(a[0], b) && eq(a[1], b);
   if (problem.kind === 'sci') return sciEq(a, b);
   if (problem.kind === 'pair') return samePair(a, b);
   if (problem.kind === 'choices') return sameChoices(problem, a, b);
@@ -180,7 +191,11 @@ export function kindMistake(problem, given) {
   const answer = read(problem, given);
   if (!answer) return null;
   const key = problem.kind === 'sci' ? 'sci' : problem.kind === 'pair' ? 'pair' : problem.kind === 'choices' ? 'choices' : 'value';
-  const found = (problem.mistakes ?? []).find((m) => m[key] !== undefined && sameValue(problem, answer.value, m[key]));
+  // Bråket och decimaltalet: felet i den del som är fel.
+  const matches = problem.kind === 'fraction-decimal'
+    ? (m) => answer.value.some((v) => eq(v, m.value))
+    : (m) => sameValue(problem, answer.value, m[key]);
+  const found = (problem.mistakes ?? []).find((m) => m[key] !== undefined && matches(m));
   return found ? found.text : null;
 }
 
@@ -197,6 +212,7 @@ export function kindText(problem, given) {
     case 'sci': return `${v[0]} · 10^${v[1]}`;
     case 'time': return `${v[0] || 0} h ${v[1] || 0} min`;
     case 'pair': return `${v[0]} och ${v[1]}`;
+    case 'fraction-decimal': return `${v[0]}/${v[1]} = ${v[2]}`;
     case 'choices': {
       const chosen = new Set(trim(given.choices));
       const picked = (problem.options ?? []).filter((o) => chosen.has(o.id)).map((o) => o.text);

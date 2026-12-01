@@ -34,11 +34,15 @@ function numberForSets(rng, variant) {
     do k = randInt(rng, lo, hi); while (Number.isInteger(Math.sqrt(k)));
     return k;
   };
+  // Variant 0: ett heltal (NZQR eller ZQR), 1: ett decimaltal eller bråk (QR), 2: en rot ur ett tal som inte är ett
+  // kvadrattal (IR). De tre frågorna i en biljett får alltså tre olika svar.
   if (variant === 0) {
-    const kind = pick(rng, ['nat', 'neg', 'dec', 'frac']);
-    if (kind === 'nat') { const n = randInt(rng, 0, 99); return { t: `${n}`, expr: `${n}`, sets: 'NZQR', shown: `${n}` }; }
-    if (kind === 'neg') { const n = randInt(rng, 1, 99); return { t: `-${n}`, expr: `-${n}`, sets: 'ZQR', shown: `\\(-${n}\\)` }; }
-    if (kind === 'dec') {
+    if (rng() < 0.5) { const n = randInt(rng, 0, 99); return { t: `${n}`, expr: `${n}`, sets: 'NZQR', shown: `${n}` }; }
+    const n = randInt(rng, 1, 99);
+    return { t: `-${n}`, expr: `-${n}`, sets: 'ZQR', shown: `\\(-${n}\\)` };
+  }
+  if (variant === 1) {
+    if (rng() < 0.5) {
       let x;
       do x = randInt(rng, 1, 99); while (x % 10 === 0);
       const X = q(rng() < 0.3 ? -x : x, 10);
@@ -50,34 +54,9 @@ function numberForSets(rng, variant) {
     const neg = rng() < 0.3 ? '-' : '';
     return { t: `${neg}${f(a, b)}`, expr: `${neg}${a}/${b}`, sets: 'QR', shown: `\\(${neg}${f(a, b)}\\)` };
   }
-  if (variant === 1) {
-    const kind = pick(rng, ['root', 'square', 'squareHalf', 'rootHalf']);
-    if (kind === 'root') { const k = nonSquare(2, 99); return { t: `\\sqrt{${k}}`, expr: `√${k}`, sets: 'IR', shown: `\\(\\sqrt{${k}}\\)`, note: `${k} är inget kvadrattal.` }; }
-    if (kind === 'rootHalf') { const k = nonSquare(2, 50); return { t: f(`\\sqrt{${k}}`, 2), expr: `√${k}/2`, sets: 'IR', shown: `\\(${f(`\\sqrt{${k}}`, 2)}\\)`, note: `${k} är inget kvadrattal, och ett irrationellt tal delat med 2 är irrationellt.` }; }
-    const s = randInt(rng, 2, 12);
-    if (kind === 'square') return { t: `\\sqrt{${s * s}}`, expr: `√${s * s}`, sets: 'NZQR', shown: `\\(\\sqrt{${s * s}} = ${s}\\)` };
-    const v = q(s, 2);
-    return { t: f(`\\sqrt{${s * s}}`, 2), expr: `√${s * s}/2`, sets: isInt(v) ? 'NZQR' : 'QR', shown: `\\(${f(`\\sqrt{${s * s}}`, 2)} = ${f(s, 2)} = ${tex(v)}\\)` };
-  }
-  const kind = pick(rng, ['negPow', 'paren', 'inverse', 'rootSquared']);
-  if (kind === 'negPow') {
-    const a = randInt(rng, 2, 3);
-    const n = randInt(rng, 2, 4);
-    const v = (-a) ** n;
-    return { t: `(-${a})^{${n}}`, expr: `(-${a})^${n}`, sets: v > 0 ? 'NZQR' : 'ZQR', shown: `\\((-${a})^{${n}} = ${v}\\)` };
-  }
-  if (kind === 'paren') {
-    let c, d;
-    do { c = randInt(rng, 1, 9); d = randInt(rng, 1, 9); } while (c === d);
-    const v = (c - d) * (d - c);
-    return { t: `(${c} - ${d}) \\cdot (${d} - ${c})`, expr: `(${c}-${d})·(${d}-${c})`, sets: 'ZQR', shown: `\\((${c} - ${d}) \\cdot (${d} - ${c}) = ${v}\\)` };
-  }
-  if (kind === 'inverse') {
-    const a = pick(rng, [2, 4, 5]);
-    return { t: `${a}^{-1}`, expr: `${a}^(-1)`, sets: 'QR', shown: `\\(${a}^{-1} = ${f(1, a)} = ${tex(q(1, a))}\\)` };
-  }
-  const k = nonSquare(2, 10);
-  return { t: `(\\sqrt{${k}})^2`, expr: `(√${k})^2`, sets: 'NZQR', shown: `\\((\\sqrt{${k}})^2 = \\sqrt{${k}} \\cdot \\sqrt{${k}} = ${k}\\)` };
+  if (rng() < 0.7) { const k = nonSquare(2, 99); return { t: `\\sqrt{${k}}`, expr: `√${k}`, sets: 'IR', shown: `\\(\\sqrt{${k}}\\)`, note: `${k} är inget kvadrattal.` }; }
+  const k = nonSquare(2, 50);
+  return { t: f(`\\sqrt{${k}}`, 2), expr: `√${k}/2`, sets: 'IR', shown: `\\(${f(`\\sqrt{${k}}`, 2)}\\)`, note: `${k} är inget kvadrattal, och ett irrationellt tal delat med 2 är irrationellt.` };
 }
 
 function setsMistakes(sets, t) {
@@ -120,7 +99,7 @@ const TARGETS = [
   },
   {
     base: 2, exp: 5, value: 32,
-    right: [['32', '32'], ['4·8', '4 \\cdot 8'], ['2^4·2', '2^4 \\cdot 2'], ['64/2', '64/2'], ['3,2·10^1', '3{,}2 \\cdot 10^1']],
+    right: [['32', '32'], ['4·8', '4 \\cdot 8'], ['2^4·2', '2^4 \\cdot 2'], ['64/2', '64/2'], ['2·16', '2 \\cdot 16']],
     wrong: [['10', '10', '10 är \\(2 \\cdot 5\\). \\(2^5\\) betyder fem tvåor gånger varandra.'], ['2,5', '2{,}5', '2,5 är bara basen och exponenten bredvid varandra.'], ['200000', '200\\,000', 'Det är 2 med fem nollor, alltså \\(2 \\cdot 10^5\\).'], ['5^2', '5^2', 'Det är \\(5^2 = 25\\): basen och exponenten har bytt plats.'], ['7', '7', '7 är \\(2 + 5\\).']],
   },
   {
@@ -155,7 +134,7 @@ function equalToPower(rng) {
 }
 
 function negativeBase(rng) {
-  if (rng() < 0.3) {
+  if (rng() < 0.15) {
     const a = randInt(rng, 2, 9);
     return numberProblem({
       prompt: `Beräkna \\(-${a}^2\\).`,
@@ -179,12 +158,12 @@ function negativeBase(rng) {
 }
 
 function powerRules(rng) {
-  const shape = pick(rng, ['mul', 'div', 'pow', 'hundred', 'nine', 'four']);
+  const shape = pick(rng, ['mul', 'div', 'pow', 'hundred']);
   const ask = (texE, base) => `Skriv \\(${texE}\\) som en potens med basen ${base}.`;
   if (shape === 'mul' || shape === 'div') {
     const a = randInt(rng, 2, 7);
     let m, n;
-    do { m = randInt(rng, 2, 9); n = randInt(rng, 2, 9); } while (shape === 'div' && m <= n);
+    do { m = randInt(rng, 2, 7); n = randInt(rng, 2, 6); } while (shape === 'div' && m <= n);
     if (shape === 'mul') {
       return powerProblem({
         prompt: ask(`${a}^{${m}} \\cdot ${a}^{${n}}`, a), base: a, exponent: m + n,
@@ -202,8 +181,8 @@ function powerRules(rng) {
   }
   if (shape === 'pow') {
     const a = randInt(rng, 2, 7);
-    const m = randInt(rng, 2, 5);
-    const n = randInt(rng, 2, 5);
+    const m = randInt(rng, 2, 4);
+    const n = randInt(rng, 2, 3);
     return powerProblem({
       prompt: ask(`(${a}^{${m}})^{${n}}`, a), base: a, exponent: m * n,
       data: { expr: `(${a}^${m})^${n}` },
@@ -211,7 +190,7 @@ function powerRules(rng) {
       mistakes: [{ value: q(m + n), text: `Det är ${n} faktorer \\(${a}^{${m}}\\), alltså ${n} · ${m} faktorer ${a}. Exponenterna multipliceras.` }],
     });
   }
-  const [big, base, k] = { hundred: [100, 10, randInt(rng, 2, 12)], nine: [9, 3, randInt(rng, 2, 6)], four: [4, 2, randInt(rng, 2, 6)] }[shape];
+  const [big, base, k] = [100, 10, randInt(rng, 2, 6)];
   return powerProblem({
     prompt: ask(`${big}^{${k}}`, base), base, exponent: 2 * k,
     data: { expr: `${big}^${k}` },
@@ -224,42 +203,53 @@ export const potenser = {
   id: 'potenser',
   name: 'Potenser',
   generate(rng, variant) {
-    if (variant === 0) return equalToPower(rng);
-    if (variant === 1) return negativeBase(rng);
-    return powerRules(rng);
+    if (variant === 0) return negativeBase(rng);
+    if (variant === 1) return powerRules(rng);
+    return equalToPower(rng);
   },
 };
 
 // ---------------------------------------------------------------- 10 Negativa exponenter
 
+// Baserna och exponenterna där decimalformen har högst tre decimaler och går att räkna i huvudet: 1/2, 1/4, 1/5, 1/8,
+// 1/25 och 1/125.
+const BOTH_FORMS = [[2, 1], [2, 2], [2, 3], [4, 1], [5, 1], [5, 2], [5, 3]];
+const TENTHS = ['', 'tiondelar', 'hundradelar', 'tusendelar'];
+
+// a^{-n} i bråkform och i decimalform: 2^{-3} = 1/8 = 0,125.
 function negativePower(rng) {
-  let a, n;
-  do { a = randInt(rng, 2, 5); n = randInt(rng, 1, 3); } while (a ** n > 125);
+  const [a, n] = pick(rng, BOTH_FORMS);
   const p = a ** n;
   const value = q(1, p);
-  const asDecimal = decimals(value) !== null ? ` = ${tex(value)}` : '';
+  const k = decimals(value);
+  const ten = 10 ** k;
+  const lead = `${a}^{-${n}}`;
+  // Nämnaren skriven efter kommat: 1/8 blir 0,8 och 1/25 blir 0,25.
+  const misread = q(p, 10 ** String(p).length);
   return {
-    kind: 'fraction',
+    kind: 'fraction-decimal',
     answerValue: value,
-    form: 'any',
-    prompt: `Beräkna \\(${a}^{-${n}}\\). Svara i bråkform eller decimalform.`,
+    lead,
+    prompt: `Skriv \\(${lead}\\) i bråkform och i decimalform.`,
     data: { expr: `${a}^(-${n})` },
-    answer: `\\(${f(1, p)}${asDecimal}\\)`,
+    answer: `\\(${lead} = ${f(1, p)} = ${tex(value)}\\)`,
     solution: [
-      `En negativ exponent betyder att man delar: \\(${a}^{-${n}} = ${f(1, `${a}^{${n}}`)}\\).`,
-      `\\(${a}^{${n}} = ${p}\\), så \\(${a}^{-${n}} = ${f(1, p)}${asDecimal}\\).`,
+      `En negativ exponent betyder att man delar: \\(${lead} = ${f(1, `${a}^{${n}}`)} = ${f(1, p)}\\).`,
+      `Förläng till ${TENTHS[k]}: \\(${f(1, p)} = ${f(ten / p, ten)} = ${tex(value)}\\).`,
     ],
     mistakes: [
-      { value: q(-a * n), text: `Du multiplicerade basen med exponenten. En negativ exponent betyder att man delar: \\(${a}^{-${n}} = ${f(1, `${a}^{${n}}`)}\\).` },
+      { value: misread, text: `\\(${tex(misread)}\\) är ${p} ${TENTHS[String(p).length]}, inte \\(${f(1, p)}\\). Förläng till ${TENTHS[k]}: \\(${f(1, p)} = ${f(ten / p, ten)} = ${tex(value)}\\).` },
       { value: q(-p), text: 'Exponenten är negativ, inte talet. En negativ exponent gör talet till ett bråk, inte till ett negativt tal.' },
-      { value: mul(q(a), pow10(-n)), text: `Det är \\(${a} \\cdot 10^{-${n}}\\). Men \\(${a}^{-${n}}\\) är 1 delat med \\(${a}^{${n}}\\).` },
+      { value: q(-a * n), text: `Du multiplicerade basen med exponenten. En negativ exponent betyder att man delar: \\(${lead} = ${f(1, `${a}^{${n}}`)}\\).` },
+      { value: mul(q(a), pow10(-n)), text: `Det är \\(${a} \\cdot 10^{-${n}}\\). Men \\(${lead}\\) är 1 delat med \\(${a}^{${n}}\\).` },
+    // Vid exponenten −1 är några fel samma tal (−5, 0,5); den första texten står kvar.
     ].filter((m, i, all) => !eq(m.value, value) && all.findIndex((x) => eq(x.value, m.value)) === i),
   };
 }
 
 function tenToNegative(rng) {
   const d = rng() < 0.5 ? 1 : randInt(rng, 2, 9);
-  const n = randInt(rng, 1, d === 1 ? 5 : 4);
+  const n = randInt(rng, 1, d === 1 ? 4 : 3);
   const value = mul(q(d), pow10(-n));
   const texE = d === 1 ? `10^{-${n}}` : `${d} \\cdot 10^{-${n}}`;
   return numberProblem({
@@ -289,7 +279,7 @@ function asNegativePower(rng) {
       mistakes: [{ value: q(n), text: `\\(${a}^{${n}} = ${p}\\), inte \\(${f(1, p)}\\). Ett bråk med 1 i täljaren har en negativ exponent.` }],
     });
   }
-  const n = randInt(rng, 1, 6);
+  const n = randInt(rng, 1, 5);
   const v = pow10(-n);
   return powerProblem({
     prompt: `Skriv \\(${tex(v)}\\) som en potens med basen 10.`, base: 10, exponent: -n,
@@ -303,28 +293,26 @@ export const negativExponent = {
   id: 'negativ-exponent',
   name: 'Negativa exponenter',
   generate(rng, variant) {
-    if (variant === 0) return negativePower(rng);
-    if (variant === 1) return tenToNegative(rng);
+    if (variant === 0) return tenToNegative(rng);
+    if (variant === 1) return negativePower(rng);
     return asNegativePower(rng);
   },
 };
 
 // ---------------------------------------------------------------- 11 Grundpotensform
 
-// En mantissa med 1–3 värdesiffror, 1 ≤ m < 10.
+// En mantissa med 1–2 värdesiffror, 1 ≤ m < 10.
 function mantissa(rng) {
-  const r = rng();
-  if (r < 0.35) return q(randInt(rng, 2, 9));
-  if (r < 0.8) { let x; do x = randInt(rng, 11, 99); while (x % 10 === 0); return q(x, 10); }
+  if (rng() < 0.45) return q(randInt(rng, 2, 9));
   let x;
-  do x = randInt(rng, 101, 999); while (x % 10 === 0);
-  return q(x, 100);
+  do x = randInt(rng, 11, 99); while (x % 10 === 0);
+  return q(x, 10);
 }
 
 function writeSci(rng) {
   const m = mantissa(rng);
   if (rng() < 0.6) {
-    const e = randInt(rng, 3, 9);
+    const e = randInt(rng, 3, 8);
     const N = mul(m, pow10(e));
     const zeros = e - decimals(m);
     return sciProblem({
@@ -334,7 +322,7 @@ function writeSci(rng) {
       mistakes: zeros !== e ? [{ sci: { m, e: zeros }, text: `Räkna stegen som kommat flyttas, inte nollorna. Kommat flyttas ${e} steg.` }] : [],
     });
   }
-  const e = -randInt(rng, 1, 6);
+  const e = -randInt(rng, 1, 5);
   const N = mul(m, pow10(e));
   return sciProblem({
     prompt: `Skriv \\(${tex(N)}\\) i grundpotensform.`, m, e,
@@ -354,7 +342,7 @@ const par = (e) => (e < 0 ? `(${e})` : `${e}`);
 function computeSci(rng) {
   let m, n;
   const product = rng() < 0.5;
-  do { m = nonZero(rng, -9, 9); n = nonZero(rng, -9, 9); } while ((product ? m + n : m - n) === 0);
+  do { m = nonZero(rng, -6, 6); n = nonZero(rng, -6, 6); } while ((product ? m + n : m - n) === 0);
   if (product) {
     let a, b;
     do { a = randInt(rng, 2, 4); b = randInt(rng, 2, 4); } while (a * b >= 10);
@@ -379,8 +367,8 @@ function rewriteSci(rng) {
   if (rng() < 0.5) {
     let a, b;
     do { a = randInt(rng, 2, 9); b = randInt(rng, 2, 9); } while (a * b < 10);
-    const m = nonZero(rng, -8, 8);
-    const n = nonZero(rng, -8, 8);
+    const m = nonZero(rng, -6, 6);
+    const n = nonZero(rng, -6, 6);
     const ab = q(a * b);
     const M = div(ab, q(10));
     return sciProblem({
@@ -393,23 +381,22 @@ function rewriteSci(rng) {
       mistakes: [{ sci: { m: M, e: m + n }, text: `När kommat flyttas ett steg åt vänster blir exponenten ett större: \\(${a * b} \\cdot 10^{${m + n}} = ${sciTex(M, m + n + 1)}\\).` }],
     });
   }
-  let A, b;
-  do {
-    A = D(pick(rng, ['1,2', '1,5', '2', '3', '1,8', '2,4']));
-    b = pick(rng, [3, 4, 5, 6, 8]);
-  } while (!(A.num < A.den * b) || decimals(div(mul(A, q(10)), q(b))) === null || decimals(div(mul(A, q(10)), q(b))) > 2);
-  const n = pick(rng, [-9, -8, -7, -6, -5, -4, -3, 3, 4, 5, 6, 7, 8, 9]);
-  const M = div(mul(A, q(10)), q(b));
+  // En kvot där talen ger mindre än 1: (2 · 10^5)/(5 · 10^2) = 0,4 · 10^3 = 4 · 10^2.
+  const [a, b] = pick(rng, [[1, 2], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5]]);
+  let m, n;
+  do { m = nonZero(rng, -6, 6); n = nonZero(rng, -6, 6); } while (m - n - 1 === 0);
+  const small = q(a, b);
+  const M = mul(small, q(10));
   return sciProblem({
-    prompt: `Beräkna \\(${f(tex(A), texExp(b, n))}\\) och svara i grundpotensform.`, m: M, e: -n - 1,
-    data: { expr: `${plain(A)}/(${b}·10^(${n}))` },
+    prompt: `Beräkna \\(${f(texExp(a, m), texExp(b, n))}\\) och svara i grundpotensform.`, m: M, e: m - n - 1,
+    data: { expr: `(${a}·10^(${m}))/(${b}·10^(${n}))` },
     solution: [
-      `\\(${f(tex(A), b)} = ${tex(div(A, q(b)))}\\) och \\(${f(1, `10^{${n}}`)} = 10^{${-n}}\\), alltså \\(${tex(div(A, q(b)))} \\cdot 10^{${-n}}\\).`,
-      `${fmt0(div(A, q(b)))} är mindre än 1. Flytta kommat ett steg åt höger och minska exponenten med 1: \\(${sciTex(M, -n - 1)}\\).`,
+      `\\(\\dfrac{${a}}{${b}} = ${tex(small)}\\) och \\(${f(`10^{${m}}`, `10^{${n}}`)} = 10^{${m} - ${par(n)}} = 10^{${m - n}}\\), alltså \\(${tex(small)} \\cdot 10^{${m - n}}\\).`,
+      `${fmt0(small)} är mindre än 1. Flytta kommat ett steg åt höger och minska exponenten med 1: \\(${sciTex(M, m - n - 1)}\\).`,
     ],
     mistakes: [
-      { sci: { m: M, e: -n }, text: `När kommat flyttas ett steg åt höger blir exponenten ett mindre: \\(${tex(div(A, q(b)))} \\cdot 10^{${-n}} = ${sciTex(M, -n - 1)}\\).` },
-      { sci: { m: M, e: n - 1 }, text: `Att dela med \\(10^{${n}}\\) är att multiplicera med \\(10^{${-n}}\\).` },
+      { sci: { m: M, e: m - n }, text: `När kommat flyttas ett steg åt höger blir exponenten ett mindre: \\(${tex(small)} \\cdot 10^{${m - n}} = ${sciTex(M, m - n - 1)}\\).` },
+      { sci: { m: M, e: m + n - 1 }, text: `Vid division subtraheras exponenterna: \\(${m} - ${par(n)} = ${m - n}\\).` },
     ],
   });
 }

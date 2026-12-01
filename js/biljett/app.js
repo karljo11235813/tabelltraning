@@ -250,7 +250,7 @@ function showWrong(problem, given) {
 
 function startTicket() {
   mode = 'ticket';
-  ticket = createTicket({ categories: CATEGORY_IDS, per: settings.per, rng: Math.random, maxMistakes: settings.mistakes, generate: chapter.generate });
+  ticket = createTicket({ categories: CATEGORY_IDS, per: settings.per, rng: Math.random, maxMistakes: settings.mistakes, generate: chapter.generate, orderedVariants: Boolean(chapter.orderedVariants) });
   $('bjQuit').textContent = 'Avbryt';
   timer.hidden = false;
   actions.hidden = false;

@@ -1,60 +1,117 @@
-// Kategori 1–4 i biljetten Tal och räkning: negativa tal, räkneordning, gånger och delat med decimaltal och roten ur.
+// Kategori 1–3 och 5 i biljetten Tal och räkning: räkneordning, negativa tal, roten ur och gånger och delat med
+// decimaltal. Variant 0 är den enklaste och variant 2 den svåraste: i biljetten kommer de i den ordningen.
 
 import { pick, randInt, shuffle } from '../../representationer/random.js';
 import { add, decimals, div, fmt, mul, q, sub, tex, texPar } from '../numbers.js';
 import { D, numberProblem, plain, pow10 } from './common.js';
 
-// ---------------------------------------------------------------- 1 Negativa tal
+// ---------------------------------------------------------------- Räkneordning
 
-// a − b − (c − d) eller −a − (c − d) − b, där parentesen blir negativ, eller ett decimaltal minus ett större.
-function negParen(rng) {
-  const r = rng();
-  if (r < 0.7) {
-    const first = r < 0.4;
-    const a = randInt(rng, 1, 12);
-    const b = randInt(rng, 1, 12);
-    const d = randInt(rng, 2, 12);
-    const c = randInt(rng, 1, d - 1);
-    const inner = c - d;
-    const texE = first ? `${a} - ${b} - (${c} - ${d})` : `-${a} - (${c} - ${d}) - ${b}`;
-    const value = q(first ? a - b - inner : -a - inner - b);
-    const after = first ? `${a} - ${b} + ${-inner}` : `-${a} + ${-inner} - ${b}`;
-    return numberProblem({
-      prompt: `Beräkna \\(${texE}\\).`,
-      value,
-      data: { expr: first ? `${a}-${b}-(${c}-${d})` : `-${a}-(${c}-${d})-${b}` },
-      solution: [
-        `Räkna parentesen först: \\(${c} - ${d} = ${inner}\\).`,
-        `Minus framför ett negativt tal blir plus: \\(-(${inner}) = +${-inner}\\).`,
-        `\\(${after} = ${tex(value)}\\)`,
-      ],
-      mistakes: [{ value: q(first ? a - b + inner : -a + inner - b), text: `Du räknade \\(-(${inner})\\) som \\(${inner}\\). Minus framför ett negativt tal blir plus: \\(-(${inner}) = +${-inner}\\).` }],
-    });
-  }
-  let x, y;
+const FIRST = 'Gånger går före plus och minus.';
+
+function orderInts(rng) {
+  let a, b, c;
   do {
-    x = randInt(rng, 1, 90);
-    y = randInt(rng, x + 1, 99);
-  } while (x % 10 === 0 && y % 10 === 0);
-  const X = q(x, 10);
-  const Y = q(y, 10);
-  const value = sub(X, Y);
+    a = randInt(rng, 20, 50);
+    b = randInt(rng, 2, 9);
+    c = randInt(rng, 2, 9);
+  } while (b * c >= a);
+  const d = randInt(rng, 1, 9);
+  const shape = pick(rng, ['amd', 'pm', 'am']);
+  const bc = b * c;
+  const [texE, exprE, value, left, rest] = {
+    amd: [`${a} - ${b} \\cdot ${c} + ${d}`, `${a}-${b}·${c}+${d}`, a - bc + d, (a - b) * c + d, `${a} - ${bc} + ${d}`],
+    pm: [`${a} + ${b} \\cdot ${c}`, `${a}+${b}·${c}`, a + bc, (a + b) * c, `${a} + ${bc}`],
+    am: [`${a} - ${b} \\cdot ${c}`, `${a}-${b}·${c}`, a - bc, (a - b) * c, `${a} - ${bc}`],
+  }[shape];
   return numberProblem({
-    prompt: `Beräkna \\(${tex(X)} - ${tex(Y)}\\).`,
-    value,
-    data: { expr: `${plain(X)}-${plain(Y)}` },
-    solution: [
-      'Du tar bort mer än du har, så svaret blir negativt.',
-      `Skillnaden är \\(${tex(Y)} - ${tex(X)} = ${tex(sub(Y, X))}\\), med minus framför: \\(${tex(value)}\\).`,
-    ],
-    mistakes: [{ value: sub(Y, X), text: 'Svaret ska vara negativt: du tar bort mer än du har.' }],
+    prompt: `Beräkna \\(${texE}\\).`,
+    value: q(value),
+    data: { expr: exprE },
+    solution: [FIRST, `\\(${b} \\cdot ${c} = ${bc}\\)`, `\\(${rest} = ${value}\\)`],
+    mistakes: [{ value: q(left), text: `Du räknade från vänster. ${FIRST} Räkna \\(${b} \\cdot ${c}\\) först.` }],
   });
 }
 
-// Gånger och delat med tecken, och (c − d) · (d − c).
+// a ± b · w där b · w blir ett heltal: 0,5 och 1,5 med jämna tal, 0,2 med femtal.
+function orderDecimals(rng) {
+  const w = pick(rng, ['0,5', '0,2', '1,5']);
+  const W = D(w);
+  let a, b, value;
+  do {
+    a = randInt(rng, 10, 50);
+    b = w === '0,2' ? 5 * randInt(rng, 1, 6) : 2 * randInt(rng, 1, 10);
+    value = rng() < 0.5 ? add(q(a), mul(q(b), W)) : sub(q(a), mul(q(b), W));
+  } while (value.num < 0);
+  const plus = value.num > a * value.den;
+  const op = plus ? '+' : '-';
+  const prod = mul(q(b), W);
+  return numberProblem({
+    prompt: `Beräkna \\(${a} ${op} ${b} \\cdot ${tex(W)}\\).`,
+    value,
+    data: { expr: `${a}${op}${b}·${plain(W)}` },
+    solution: [FIRST, `\\(${b} \\cdot ${tex(W)} = ${tex(prod)}\\)`, `\\(${a} ${op} ${tex(prod)} = ${tex(value)}\\)`],
+    mistakes: [{ value: mul(q(plus ? a + b : a - b), W), text: `Du räknade från vänster. ${FIRST} Räkna \\(${b} \\cdot ${tex(W)}\\) först.` }],
+  });
+}
+
+function orderPowers(rng) {
+  const shape = pick(rng, ['sum', 'times', 'tens']);
+  if (shape === 'sum') {
+    const a = randInt(rng, 2, 7);
+    const b = randInt(rng, 2, 3);
+    const value = a * a + b ** 3;
+    return numberProblem({
+      prompt: `Beräkna \\(${a}^2 + ${b}^3\\).`,
+      value: q(value),
+      data: { expr: `${a}^2+${b}^3` },
+      solution: ['Potenser först.', `\\(${a}^2 = ${a} \\cdot ${a} = ${a * a}\\) och \\(${b}^3 = ${b} \\cdot ${b} \\cdot ${b} = ${b ** 3}\\)`, `\\(${a * a} + ${b ** 3} = ${value}\\)`],
+      mistakes: [{ value: q(2 * a + 3 * b), text: `\\(${a}^2\\) betyder \\(${a} \\cdot ${a}\\), inte \\(${a} \\cdot 2\\).` }],
+    });
+  }
+  if (shape === 'times') {
+    const c = randInt(rng, 2, 5);
+    const a = randInt(rng, 2, 5);
+    const value = c * a * a;
+    return numberProblem({
+      prompt: `Beräkna \\(${c} \\cdot ${a}^2\\).`,
+      value: q(value),
+      data: { expr: `${c}·${a}^2` },
+      solution: ['Potenser före gånger.', `\\(${a}^2 = ${a * a}\\)`, `\\(${c} \\cdot ${a * a} = ${value}\\)`],
+      mistakes: [{ value: q((c * a) ** 2), text: `Potensen gäller bara ${a}. Räkna \\(${a}^2\\) först och multiplicera sedan med ${c}.` }],
+    });
+  }
+  let exps;
+  do {
+    exps = shuffle([0, 1, 2, 3], rng).slice(0, 3).sort((x, y) => y - x);
+  } while (rng() < 0.5 && !exps.includes(0));
+  const value = exps.reduce((s, e) => add(s, pow10(e)), q(0));
+  const texE = exps.map((e) => `10^{${e}}`).join(' + ');
+  return numberProblem({
+    prompt: `Beräkna \\(${texE}\\).`,
+    value,
+    data: { expr: exps.map((e) => `10^${e}`).join('+') },
+    solution: ['Potenser först. \\(10^n\\) är en etta med n nollor, och \\(10^0 = 1\\).', `\\(${exps.map((e) => tex(pow10(e))).join(' + ')} = ${tex(value)}\\)`],
+    mistakes: exps.includes(0) ? [{ value: sub(value, q(1)), text: '\\(10^0 = 1\\), inte 0. Ett tal upphöjt till 0 är 1.' }] : [],
+  });
+}
+
+export const rakneordning = {
+  id: 'rakneordning',
+  name: 'Räkneordning',
+  generate(rng, variant) {
+    if (variant === 0) return orderInts(rng);
+    if (variant === 1) return orderDecimals(rng);
+    return orderPowers(rng);
+  },
+};
+
+// ---------------------------------------------------------------- Negativa tal
+
+// Gånger och delat med tecken, med faktorer 2–9, och (c − d) · (d − c).
 function negSigns(rng) {
-  const a = randInt(rng, 2, 12);
-  const b = randInt(rng, 2, 12);
+  const a = randInt(rng, 2, 9);
+  const b = randInt(rng, 2, 9);
   const p = a * b;
   const SHAPES = {
     mm: [`(-${a}) \\cdot (-${b})`, `(-${a})·(-${b})`, p, 'Två negativa faktorer ger en positiv produkt.'],
@@ -69,8 +126,8 @@ function negSigns(rng) {
   if (shape === 'paren') {
     let c, d;
     do {
-      c = randInt(rng, 1, 12);
-      d = randInt(rng, 1, 12);
+      c = randInt(rng, 1, 9);
+      d = randInt(rng, 1, 9);
     } while (c === d);
     const x = c - d;
     texE = `(${c} - ${d}) \\cdot (${d} - ${c})`;
@@ -90,13 +147,60 @@ function negSigns(rng) {
   });
 }
 
-// Faktorn, täljaren eller nämnaren som saknas. Minst ett av talen är negativt.
+// a − b − (c − d) eller −a − (c − d) − b med tal upp till 10, där parentesen blir negativ, eller ett decimaltal
+// minus ett större tal med samma tiondelar eller ett heltal: 3,5 − 5,5, 2,4 − 5, 3 − 4,5.
+function negParen(rng) {
+  const r = rng();
+  if (r < 0.7) {
+    const first = r < 0.4;
+    const a = randInt(rng, 1, 10);
+    const b = randInt(rng, 1, 10);
+    const d = randInt(rng, 2, 10);
+    const c = randInt(rng, 1, d - 1);
+    const inner = c - d;
+    const texE = first ? `${a} - ${b} - (${c} - ${d})` : `-${a} - (${c} - ${d}) - ${b}`;
+    const value = q(first ? a - b - inner : -a - inner - b);
+    const after = first ? `${a} - ${b} + ${-inner}` : `-${a} + ${-inner} - ${b}`;
+    return numberProblem({
+      prompt: `Beräkna \\(${texE}\\).`,
+      value,
+      data: { expr: first ? `${a}-${b}-(${c}-${d})` : `-${a}-(${c}-${d})-${b}` },
+      solution: [
+        `Räkna parentesen först: \\(${c} - ${d} = ${inner}\\).`,
+        `Minus framför ett negativt tal blir plus: \\(-(${inner}) = +${-inner}\\).`,
+        `\\(${after} = ${tex(value)}\\)`,
+      ],
+      mistakes: [{ value: q(first ? a - b + inner : -a + inner - b), text: `Du räknade \\(-(${inner})\\) som \\(${inner}\\). Minus framför ett negativt tal blir plus: \\(-(${inner}) = +${-inner}\\).` }],
+    });
+  }
+  const f = randInt(rng, 1, 9);
+  const whole = randInt(rng, 1, 8);
+  const bigger = randInt(rng, whole + 1, 10);
+  const [X, Y] = pick(rng, [
+    [q(10 * whole + f, 10), q(10 * bigger + f, 10)],
+    [q(10 * whole + f, 10), q(bigger)],
+    [q(whole), q(10 * bigger + f, 10)],
+  ]);
+  const value = sub(X, Y);
+  return numberProblem({
+    prompt: `Beräkna \\(${tex(X)} - ${tex(Y)}\\).`,
+    value,
+    data: { expr: `${plain(X)}-${plain(Y)}` },
+    solution: [
+      'Du tar bort mer än du har, så svaret blir negativt.',
+      `Skillnaden är \\(${tex(Y)} - ${tex(X)} = ${tex(sub(Y, X))}\\), med minus framför: \\(${tex(value)}\\).`,
+    ],
+    mistakes: [{ value: sub(Y, X), text: 'Svaret ska vara negativt: du tar bort mer än du har.' }],
+  });
+}
+
+// Faktorn, täljaren eller nämnaren som saknas. Minst ett av talen är negativt. Mest läsning, så den kommer sist.
 function negMissing(rng) {
   const ask = pick(rng, ['factor', 'numerator', 'denominator']);
   const signed = (lo, hi) => randInt(rng, lo, hi) * (rng() < 0.5 ? -1 : 1);
   let x, y;
   do {
-    x = signed(2, 12);
+    x = signed(2, 9);
     y = signed(2, 9);
   } while (x > 0 && y > 0);
   const t = (n) => tex(q(n));
@@ -145,229 +249,18 @@ export const negativa = {
   id: 'negativa',
   name: 'Negativa tal',
   generate(rng, variant) {
-    if (variant === 0) return negParen(rng);
-    if (variant === 1) return negSigns(rng);
+    if (variant === 0) return negSigns(rng);
+    if (variant === 1) return negParen(rng);
     return negMissing(rng);
   },
 };
 
-// ---------------------------------------------------------------- 2 Räkneordning
-
-const FIRST = 'Gånger går före plus och minus.';
-
-function orderInts(rng) {
-  let a, b, c;
-  do {
-    a = randInt(rng, 20, 60);
-    b = randInt(rng, 2, 9);
-    c = randInt(rng, 2, 9);
-  } while (b * c >= a);
-  const d = randInt(rng, 1, 9);
-  const shape = pick(rng, ['amd', 'pm', 'am']);
-  const bc = b * c;
-  const [texE, exprE, value, left, rest] = {
-    amd: [`${a} - ${b} \\cdot ${c} + ${d}`, `${a}-${b}·${c}+${d}`, a - bc + d, (a - b) * c + d, `${a} - ${bc} + ${d}`],
-    pm: [`${a} + ${b} \\cdot ${c}`, `${a}+${b}·${c}`, a + bc, (a + b) * c, `${a} + ${bc}`],
-    am: [`${a} - ${b} \\cdot ${c}`, `${a}-${b}·${c}`, a - bc, (a - b) * c, `${a} - ${bc}`],
-  }[shape];
-  return numberProblem({
-    prompt: `Beräkna \\(${texE}\\).`,
-    value: q(value),
-    data: { expr: exprE },
-    solution: [FIRST, `\\(${b} \\cdot ${c} = ${bc}\\)`, `\\(${rest} = ${value}\\)`],
-    mistakes: [{ value: q(left), text: `Du räknade från vänster. ${FIRST} Räkna \\(${b} \\cdot ${c}\\) först.` }],
-  });
-}
-
-function orderDecimals(rng) {
-  const w = D(pick(rng, ['0,5', '0,2', '0,25', '1,5']));
-  const a = randInt(rng, 10, 60);
-  const b = randInt(rng, 2, 20);
-  const plus = rng() < 0.5;
-  const op = plus ? '+' : '-';
-  const prod = mul(q(b), w);
-  const value = plus ? add(q(a), prod) : sub(q(a), prod);
-  return numberProblem({
-    prompt: `Beräkna \\(${a} ${op} ${b} \\cdot ${tex(w)}\\).`,
-    value,
-    data: { expr: `${a}${op}${b}·${plain(w)}` },
-    solution: [FIRST, `\\(${b} \\cdot ${tex(w)} = ${tex(prod)}\\)`, `\\(${a} ${op} ${tex(prod)} = ${tex(value)}\\)`],
-    mistakes: [{ value: mul(q(plus ? a + b : a - b), w), text: `Du räknade från vänster. ${FIRST} Räkna \\(${b} \\cdot ${tex(w)}\\) först.` }],
-  });
-}
-
-function orderPowers(rng) {
-  const shape = pick(rng, ['sum', 'times', 'tens']);
-  if (shape === 'sum') {
-    const a = randInt(rng, 2, 9);
-    const b = randInt(rng, 2, 4);
-    const value = a * a + b ** 3;
-    return numberProblem({
-      prompt: `Beräkna \\(${a}^2 + ${b}^3\\).`,
-      value: q(value),
-      data: { expr: `${a}^2+${b}^3` },
-      solution: ['Potenser först.', `\\(${a}^2 = ${a} \\cdot ${a} = ${a * a}\\) och \\(${b}^3 = ${b} \\cdot ${b} \\cdot ${b} = ${b ** 3}\\)`, `\\(${a * a} + ${b ** 3} = ${value}\\)`],
-      mistakes: [{ value: q(2 * a + 3 * b), text: `\\(${a}^2\\) betyder \\(${a} \\cdot ${a}\\), inte \\(${a} \\cdot 2\\).` }],
-    });
-  }
-  if (shape === 'times') {
-    const c = randInt(rng, 2, 5);
-    const a = randInt(rng, 2, 6);
-    const value = c * a * a;
-    return numberProblem({
-      prompt: `Beräkna \\(${c} \\cdot ${a}^2\\).`,
-      value: q(value),
-      data: { expr: `${c}·${a}^2` },
-      solution: ['Potenser före gånger.', `\\(${a}^2 = ${a * a}\\)`, `\\(${c} \\cdot ${a * a} = ${value}\\)`],
-      mistakes: [{ value: q((c * a) ** 2), text: `Potensen gäller bara ${a}. Räkna \\(${a}^2\\) först och multiplicera sedan med ${c}.` }],
-    });
-  }
-  let exps;
-  do {
-    exps = shuffle([0, 1, 2, 3, 4, 5], rng).slice(0, 3).sort((x, y) => y - x);
-  } while (rng() < 0.5 && !exps.includes(0));
-  const value = exps.reduce((s, e) => add(s, pow10(e)), q(0));
-  const texE = exps.map((e) => `10^{${e}}`).join(' + ');
-  return numberProblem({
-    prompt: `Beräkna \\(${texE}\\).`,
-    value,
-    data: { expr: exps.map((e) => `10^${e}`).join('+') },
-    solution: ['Potenser först. \\(10^n\\) är en etta med n nollor, och \\(10^0 = 1\\).', `\\(${exps.map((e) => tex(pow10(e))).join(' + ')} = ${tex(value)}\\)`],
-    mistakes: exps.includes(0) ? [{ value: sub(value, q(1)), text: '\\(10^0 = 1\\), inte 0. Ett tal upphöjt till 0 är 1.' }] : [],
-  });
-}
-
-export const rakneordning = {
-  id: 'rakneordning',
-  name: 'Räkneordning',
-  generate(rng, variant) {
-    if (variant === 0) return orderInts(rng);
-    if (variant === 1) return orderDecimals(rng);
-    return orderPowers(rng);
-  },
-};
-
-// ---------------------------------------------------------------- 3 Gånger och delat med decimaltal
-
-const WORDS = [
-  ['tre tiondelar', '0,3'], ['fem tiondelar', '0,5'], ['två hundradelar', '0,02'], ['fem hundradelar', '0,05'],
-  ['tjugofem hundradelar', '0,25'], ['femton tusendelar', '0,015'], ['fyra tusendelar', '0,004'],
-];
-const BIG = [20, 30, 40, 50, 60, 80, 150, 200, 250, 300, 400, 450, 600, 800, 2000, 3000, 5000, 20000, 30000, 200000, 300000, 3000000];
-const PART = ['', 'tiondelar', 'hundradelar', 'tusendelar'];
-const shiftMistakes = (value) => [
-  { value: mul(value, q(10)), text: 'Kommat står ett steg för långt till höger: svaret är tio gånger för stort.' },
-  { value: div(value, q(10)), text: 'Kommat står ett steg för långt till vänster: svaret är tio gånger för litet.' },
-];
-
-// Antal decimaler och talet utan komma: 0,02 → [2, 2].
-const unscaled = (a) => {
-  const k = decimals(a);
-  return [k, mul(a, pow10(k)).num];
-};
-
-function productOf(rng) {
-  if (rng() < 0.6) {
-    let N, word, W, value;
-    do {
-      N = pick(rng, BIG);
-      [word, W] = pick(rng, WORDS);
-      value = mul(q(N), D(W));
-    } while (decimals(value) > 2 || value.num < value.den / 10);
-    const [k, Wi] = unscaled(D(W));
-    return numberProblem({
-      prompt: `Beräkna produkten av ${fmt(q(N))} och ${word}.`,
-      value,
-      data: { expr: `${N}·${W}`, words: true },
-      solution: [
-        `${word[0].toUpperCase()}${word.slice(1)} är \\(${tex(D(W))}\\), alltså ${Wi} ${PART[k]}: ${Wi} delat med ${fmt(pow10(k))}.`,
-        `\\(${tex(q(N))} \\cdot ${tex(D(W))} = \\dfrac{${tex(q(N))} \\cdot ${Wi}}{${tex(pow10(k))}} = \\dfrac{${tex(q(N * Wi))}}{${tex(pow10(k))}} = ${tex(value)}\\)`,
-      ],
-      mistakes: shiftMistakes(value),
-    });
-  }
-  const X = D(pick(rng, ['0,2', '0,3', '0,4', '0,5', '0,6', '0,7', '0,8', '0,9', '1,5', '2,5']));
-  const Y = D(pick(rng, ['0,2', '0,3', '0,4', '0,6', '0,7', '0,8', '0,9', '0,02', '0,03', '0,04', '0,06', '0,07', '0,08', '0,09']));
-  const value = mul(X, Y);
-  const [kx, xi] = unscaled(X);
-  const [ky, yi] = unscaled(Y);
-  return numberProblem({
-    prompt: `Beräkna \\(${tex(X)} \\cdot ${tex(Y)}\\).`,
-    value,
-    data: { expr: `${plain(X)}·${plain(Y)}` },
-    solution: [
-      `Räkna utan komma: \\(${xi} \\cdot ${yi} = ${xi * yi}\\).`,
-      `Faktorerna har tillsammans ${kx + ky} decimaler, så dela med ${fmt(pow10(kx + ky))}: \\(\\dfrac{${xi * yi}}{${tex(pow10(kx + ky))}} = ${tex(value)}\\).`,
-    ],
-    mistakes: shiftMistakes(value),
-  });
-}
-
-function quotientBySmall(rng) {
-  const wash = rng() < 0.3;
-  const B = D(pick(rng, wash ? ['0,04', '0,05', '0,02', '0,25'] : ['0,2', '0,5', '0,02', '0,04', '0,05', '0,25', '0,004']));
-  const a = wash ? randInt(rng, 1, 3) : rng() < 0.7 ? randInt(rng, 2, 99) : randInt(rng, 10, 99) * 10;
-  const value = div(q(a), B);
-  const [k, Bi] = unscaled(B);
-  const line = `\\(\\dfrac{${a}}{${tex(B)}} = \\dfrac{${tex(q(a * 10 ** k))}}{${Bi}} = ${tex(value)}\\)`;
-  const lengthen = `Förläng så att nämnaren blir ett heltal: multiplicera täljaren och nämnaren med ${fmt(pow10(k))}.`;
-  const mistakes = [...shiftMistakes(value), { value: mul(q(a), B), text: wash ? 'Du multiplicerade. Antalet tvättar får du genom att dela hela mängden med mängden per tvätt.' : 'Du multiplicerade. Kvoten är det första talet delat med det andra.' }];
-  if (wash) {
-    return numberProblem({
-      prompt: `${a} liter tvättmedel räcker till hur många tvättar om varje tvätt tar ${fmt(B)} liter?`,
-      value,
-      unit: 'tvättar',
-      data: { expr: `${a}/${plain(B)}` },
-      solution: [`Antalet tvättar är hela mängden delad med mängden per tvätt.`, lengthen, line],
-      mistakes,
-    });
-  }
-  return numberProblem({
-    prompt: `Beräkna kvoten av ${a} och ${fmt(B)}.`,
-    value,
-    data: { expr: `${a}/${plain(B)}` },
-    solution: [`Kvoten är ${a} delat med ${fmt(B)}.`, lengthen, line],
-    mistakes,
-  });
-}
-
-function quotientByBig(rng) {
-  const b = pick(rng, [20, 40, 50, 200, 400, 500, 2000, 4000, 5000]);
-  let a;
-  do a = randInt(rng, 2, 999); while (a % b === 0 || decimals(q(a, b)) > 4);
-  const value = q(a, b);
-  const s = [2, 4, 5].find((x) => Number.isInteger(Math.log10(b / x)) && b / x >= 10);
-  const tens = b / s;
-  const part = q(a, s);
-  return numberProblem({
-    prompt: `Beräkna kvoten av ${a} och ${fmt(q(b))}. Svara i decimalform.`,
-    value,
-    data: { expr: `${a}/${b}` },
-    solution: [
-      `${fmt(q(b))} är ${s} · ${fmt(q(tens))}. Dela först med ${s} och sedan med ${fmt(q(tens))}.`,
-      `\\(\\dfrac{${a}}{${s}} = ${tex(part)}\\)`,
-      `Att dela med ${fmt(q(tens))} flyttar kommat ${Math.log10(tens)} steg åt vänster: \\(${tex(value)}\\).`,
-    ],
-    mistakes: shiftMistakes(value),
-  });
-}
-
-export const decimaltal = {
-  id: 'decimaltal',
-  name: 'Gånger och delat med decimaltal',
-  generate(rng, variant) {
-    if (variant === 0) return productOf(rng);
-    if (variant === 1) return quotientBySmall(rng);
-    return quotientByBig(rng);
-  },
-};
-
-// ---------------------------------------------------------------- 4 Roten ur
+// ---------------------------------------------------------------- Roten ur
 
 // Decimaltal som är kvadrater, med roten.
 const SQUARE_DECIMALS = [['0,04', '0,2'], ['0,09', '0,3'], ['0,16', '0,4'], ['0,25', '0,5'], ['0,36', '0,6'], ['0,49', '0,7'], ['0,64', '0,8'], ['0,81', '0,9'], ['1,21', '1,1'], ['1,44', '1,2']];
 const PRODUCTS = [[2, 8], [2, 18], [2, 32], [2, 50], [3, 12], [3, 27], [5, 20], [6, 24], [7, 28], [2, 72], [3, 48]];
-const QUOTIENTS = [[50, 2], [72, 2], [98, 2], [48, 3], [75, 3], [80, 5], [63, 7], [200, 2], [108, 3]];
+const QUOTIENTS = [[50, 2], [72, 2], [98, 2], [48, 3], [75, 3], [80, 5], [63, 7], [128, 2], [108, 3]];
 
 function rootOfSquare(rng) {
   if (rng() < 0.4) {
@@ -382,7 +275,7 @@ function rootOfSquare(rng) {
       mistakes: [{ value: div(r, q(10)), text: `\\(${tex(div(r, q(10)))} \\cdot ${tex(div(r, q(10)))} = ${tex(mul(div(r, q(10)), div(r, q(10))))}\\), inte ${fmt(s)}. Prova \\(${tex(r)} \\cdot ${tex(r)}\\).` }],
     });
   }
-  const k = randInt(rng, 2, 15);
+  const k = randInt(rng, 2, 12);
   return numberProblem({
     prompt: `Beräkna \\(\\sqrt{${k * k}}\\).`,
     value: q(k),
@@ -418,7 +311,7 @@ function rootRule(rng) {
 function rootBetween(rng) {
   let n, f;
   do {
-    n = randInt(rng, 5, 150);
+    n = randInt(rng, 5, 143);
     f = Math.floor(Math.sqrt(n));
   } while (f * f === n);
   const half = Math.floor(n / 2);
@@ -444,3 +337,130 @@ export const rotenUr = {
   },
 };
 
+// ---------------------------------------------------------------- Gånger och delat med decimaltal
+
+const shiftMistakes = (value) => [
+  { value: mul(value, q(10)), text: 'Kommat står ett steg för långt till höger: svaret är tio gånger för stort.' },
+  { value: div(value, q(10)), text: 'Kommat står ett steg för långt till vänster: svaret är tio gånger för litet.' },
+];
+
+// Antal decimaler och talet utan komma: 0,02 → [2, 2].
+const unscaled = (a) => {
+  const k = decimals(a);
+  return [k, mul(a, pow10(k)).num];
+};
+
+// Två decimaltal gånger varandra: 0,3 · 0,4, 1,2 · 0,3, 2,5 · 0,4.
+const FACTORS_A = ['0,2', '0,3', '0,4', '0,5', '0,6', '0,7', '0,8', '0,9', '1,2', '1,5', '2,5', '0,02', '0,05'];
+const FACTORS_B = ['0,2', '0,3', '0,4', '0,5', '0,6', '0,8', '0,9'];
+
+function productOfDecimals(rng) {
+  let X, Y, value;
+  do {
+    X = D(pick(rng, FACTORS_A));
+    Y = D(pick(rng, FACTORS_B));
+    value = mul(X, Y);
+  } while (decimals(value) > 2);
+  const [kx, xi] = unscaled(X);
+  const [ky, yi] = unscaled(Y);
+  return numberProblem({
+    prompt: `Beräkna \\(${tex(X)} \\cdot ${tex(Y)}\\).`,
+    value,
+    data: { expr: `${plain(X)}·${plain(Y)}`, a: plain(X), b: plain(Y) },
+    solution: [
+      `Räkna utan komma: \\(${xi} \\cdot ${yi} = ${xi * yi}\\).`,
+      `Faktorerna har tillsammans ${kx + ky} decimaler, så dela med ${fmt(pow10(kx + ky))}: \\(\\dfrac{${xi * yi}}{${tex(pow10(kx + ky))}} = ${tex(value)}\\).`,
+    ],
+    mistakes: shiftMistakes(value),
+  });
+}
+
+// Delat med ett decimaltal, med ett heltal som svar: 6 / 0,2 = 30, 2,4 / 0,3 = 8.
+const DIVISORS = ['0,1', '0,2', '0,3', '0,4', '0,5', '0,02', '0,05'];
+
+function quotientByDecimal(rng) {
+  const wash = rng() < 0.25;
+  const B = D(pick(rng, wash ? ['0,1', '0,2', '0,5', '0,05'] : DIVISORS));
+  let A, k;
+  do {
+    k = randInt(rng, 2, wash ? 40 : 12);
+    A = mul(B, q(k));
+  } while (decimals(A) > 1 || (wash && !(A.den === 1 && A.num <= 5)));
+  const [d, Bi] = unscaled(B);
+  const scale = pow10(d);
+  const line = `\\(\\dfrac{${tex(A)}}{${tex(B)}} = \\dfrac{${tex(mul(A, scale))}}{${Bi}} = ${k}\\)`;
+  const lengthen = `Förläng så att nämnaren blir ett heltal: multiplicera täljaren och nämnaren med ${fmt(scale)}.`;
+  const mistakes = [...shiftMistakes(q(k)), { value: mul(A, B), text: wash ? 'Du multiplicerade. Antalet tvättar får du genom att dela hela mängden med mängden per tvätt.' : 'Du multiplicerade. Kvoten är det första talet delat med det andra.' }];
+  if (wash) {
+    return numberProblem({
+      prompt: `${fmt(A)} liter tvättmedel räcker till hur många tvättar om varje tvätt tar ${fmt(B)} liter?`,
+      value: q(k),
+      unit: 'tvättar',
+      data: { expr: `${plain(A)}/${plain(B)}`, a: plain(A), b: plain(B) },
+      solution: ['Antalet tvättar är hela mängden delad med mängden per tvätt.', lengthen, line],
+      mistakes,
+    });
+  }
+  return numberProblem({
+    prompt: `Beräkna \\(\\dfrac{${tex(A)}}{${tex(B)}}\\).`,
+    value: q(k),
+    data: { expr: `${plain(A)}/${plain(B)}`, a: plain(A), b: plain(B) },
+    solution: [lengthen, line],
+    mistakes,
+  });
+}
+
+// Som på slutproven: ett tal gånger ett decimaltal i ord ("produkten av 450 och två hundradelar"), eller ett tal
+// delat med ett stort tal där första steget går jämnt upp och sedan bara kommat flyttas (86 / 2000 = 0,043).
+const WORDS = [['tre tiondelar', '0,3'], ['fem tiondelar', '0,5'], ['två tiondelar', '0,2'], ['två hundradelar', '0,02'], ['fem hundradelar', '0,05'], ['tjugofem hundradelar', '0,25']];
+const BIG = [20, 30, 40, 50, 60, 80, 120, 150, 200, 300, 400, 450, 600, 2000, 3000, 5000];
+const PART = ['', 'tiondelar', 'hundradelar', 'tusendelar'];
+
+function slutprovStyle(rng) {
+  if (rng() < 0.5) {
+    let N, word, W, value;
+    do {
+      N = pick(rng, BIG);
+      [word, W] = pick(rng, WORDS);
+      value = mul(q(N), D(W));
+    } while (decimals(value) > 2 || value.num < value.den);
+    const [k, Wi] = unscaled(D(W));
+    return numberProblem({
+      prompt: `Beräkna produkten av ${fmt(q(N))} och ${word}.`,
+      value,
+      data: { expr: `${N}·${W}`, a: String(N), b: W, words: true },
+      solution: [
+        `${word[0].toUpperCase()}${word.slice(1)} är \\(${tex(D(W))}\\), alltså ${Wi} ${PART[k]}: ${Wi} delat med ${fmt(pow10(k))}.`,
+        `\\(${tex(q(N))} \\cdot ${tex(D(W))} = \\dfrac{${tex(q(N))} \\cdot ${Wi}}{${tex(pow10(k))}} = \\dfrac{${tex(q(N * Wi))}}{${tex(pow10(k))}} = ${tex(value)}\\)`,
+      ],
+      mistakes: shiftMistakes(value),
+    });
+  }
+  const b = pick(rng, [20, 40, 50, 200, 400, 500, 2000, 5000]);
+  const s = [2, 4, 5].find((x) => Number.isInteger(Math.log10(b / x)) && b / x >= 10);
+  const tens = b / s;
+  let a;
+  do a = s * randInt(rng, 2, 99); while (a % b === 0 || decimals(q(a, b)) > 3);
+  const value = q(a, b);
+  return numberProblem({
+    prompt: `Beräkna kvoten av ${a} och ${fmt(q(b))}. Svara i decimalform.`,
+    value,
+    data: { expr: `${a}/${b}`, a: String(a), b: String(b) },
+    solution: [
+      `${fmt(q(b))} är ${s} · ${fmt(q(tens))}. Dela först med ${s} och sedan med ${fmt(q(tens))}.`,
+      `\\(\\dfrac{${a}}{${s}} = ${a / s}\\)`,
+      `Att dela med ${fmt(q(tens))} flyttar kommat ${Math.log10(tens)} steg åt vänster: \\(${tex(value)}\\).`,
+    ],
+    mistakes: shiftMistakes(value),
+  });
+}
+
+export const decimaltal = {
+  id: 'decimaltal',
+  name: 'Gånger och delat med decimaltal',
+  generate(rng, variant) {
+    if (variant === 0) return productOfDecimals(rng);
+    if (variant === 1) return quotientByDecimal(rng);
+    return slutprovStyle(rng);
+  },
+};

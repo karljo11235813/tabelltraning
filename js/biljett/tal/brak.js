@@ -1,5 +1,5 @@
-// Kategori 5–7 i biljetten Tal och räkning: addera och subtrahera bråk, del av ett bråk och dela med bråk, och
-// bråk, blandad form och tid.
+// Bråkkategorierna i biljetten Tal och räkning: del av ett bråk och dela med bråk, addera och subtrahera bråk, och
+// bråk, blandad form och tid. Variant 0 är den enklaste och variant 2 den svåraste.
 
 import { gcd } from '../../representationer/rational.js';
 import { pick, randInt, shuffle } from '../../representationer/random.js';
@@ -7,6 +7,17 @@ import { add, fmt, isInt, mul, q, tex } from '../numbers.js';
 import { D, fractionProblem, hoursText, plain, texFrac, texMixed, timeProblem } from './common.js';
 
 const SIMPLEST = 'Svara i bråkform i enklaste form.';
+const MIXED = 'Svara i blandad form i enklaste form.';
+// När svaret är ett heltal sägs inget om bråkform, så att 12 är ett svar som stämmer med uppgiften.
+const ENKLASTE = 'Svara i enklaste form.';
+
+// Formen som uppgiften säger, efter svaret, och rutorna som passar den (inputs.js): under 1 bråkform med bara täljare
+// och nämnare, över 1 blandad form och ett heltal i enklaste form, båda med heltalsrutan (form 'mixed').
+function answerForm(value) {
+  if (isInt(value)) return { form: 'mixed', say: ENKLASTE };
+  if (Math.abs(value.num) > value.den) return { form: 'mixed', say: MIXED };
+  return { form: 'simplest', say: SIMPLEST };
+}
 const lcm = (a, b) => (a * b) / gcd(a, b);
 const f = (a, b) => `\\dfrac{${a}}{${b}}`;
 
@@ -39,9 +50,9 @@ const ADDED_BOTH = 'Du lade ihop både täljarna och nämnarna. Förläng först
 function plusDifferent(rng) {
   let b, d;
   do {
-    b = randInt(rng, 3, 12);
-    d = randInt(rng, 3, 12);
-  } while (b === d || gcd(b, d) === 1 || b % d === 0 || d % b === 0 || lcm(b, d) > 48);
+    b = pick(rng, [2, 3, 4, 5, 6, 8, 10, 12]);
+    d = pick(rng, [2, 3, 4, 5, 6, 8, 10, 12]);
+  } while (b === d || lcm(b, d) > 24);
   const a = properNumerator(rng, b);
   const c = properNumerator(rng, d);
   const minus = rng() < 0.3 && a * d > c * b;
@@ -50,9 +61,11 @@ function plusDifferent(rng) {
   const A = a * (L / b);
   const C = c * (L / d);
   const { value, lines } = resultLines(minus ? A - C : A + C, L);
+  const { form, say } = answerForm(value);
   return fractionProblem({
-    prompt: `Beräkna \\(${f(a, b)} ${op} ${f(c, d)}\\). ${SIMPLEST}`,
+    prompt: `Beräkna \\(${f(a, b)} ${op} ${f(c, d)}\\). ${say}`,
     value,
+    form,
     data: { expr: `${a}/${b}${op}${c}/${d}` },
     solution: [
       `Minsta gemensamma nämnare för ${b} och ${d} är ${L}.`,
@@ -65,22 +78,20 @@ function plusDifferent(rng) {
 
 const NAMES = ['Liam', 'Ida', 'Omar', 'Sara', 'Noah', 'Ella', 'Leo', 'Maja', 'Elias', 'Nora'];
 
+// Två personer plockar var sin stambråksdel, och gemensam nämnare högst 12.
 function whatIsLeft(rng) {
-  const three = rng() < 0.3;
   let dens;
   do {
-    dens = shuffle([2, 3, 4, 5, 6, 8, 9, 10, 12], rng).slice(0, three ? 3 : 2);
-  } while (dens.reduce((s, x) => s + 1 / x, 0) >= 1 || dens.reduce(lcm, 1) > 48);
+    dens = shuffle([2, 3, 4, 6, 8, 12], rng).slice(0, 2);
+  } while (dens.reduce((s, x) => s + 1 / x, 0) >= 1 || dens.reduce(lcm, 1) > 12);
   const names = shuffle(NAMES, rng).slice(0, dens.length);
   const L = dens.reduce(lcm, 1);
   const parts = dens.map((x) => L / x);
   const left = L - parts.reduce((s, x) => s + x, 0);
   const { value, lines } = resultLines(left, L);
-  const who = dens.map((x, i) => `${names[i]} \\(${f(1, x)}\\)`);
-  const list = who.length === 2 ? `${who[0]} och ${who[1]}` : `${who[0]}, ${who[1]} och ${who[2]}`;
   const picked = dens.reduce((s, x) => add(s, q(1, x)), q(0));
   return fractionProblem({
-    prompt: `Några kompisar plockar äpplen. Av alla äpplen plockar ${list}. Resten finns kvar. Hur stor del av äpplena finns kvar? ${SIMPLEST}`,
+    prompt: `${names[0]} plockar \\(${f(1, dens[0])}\\) av äpplena och ${names[1]} plockar \\(${f(1, dens[1])}\\). Hur stor del av äpplena är kvar? ${SIMPLEST}`,
     value,
     data: { expr: `1${dens.map((x) => `-1/${x}`).join('')}` },
     solution: [
@@ -95,9 +106,9 @@ function whatIsLeft(rng) {
 function unitFractions(rng) {
   let a, b;
   do {
-    a = randInt(rng, 2, 12);
-    b = randInt(rng, 2, 12);
-  } while (a === b || lcm(a, b) > 72);
+    a = randInt(rng, 2, 8);
+    b = randInt(rng, 2, 8);
+  } while (a === b || lcm(a, b) > 24);
   const L = lcm(a, b);
   const { value, lines } = resultLines(L / a + L / b, L);
   const pool = rng() < 0.5;
@@ -119,9 +130,9 @@ export const brakPlus = {
   id: 'brak-plus',
   name: 'Addera och subtrahera bråk',
   generate(rng, variant) {
-    if (variant === 0) return plusDifferent(rng);
-    if (variant === 1) return whatIsLeft(rng);
-    return unitFractions(rng);
+    if (variant === 0) return unitFractions(rng);
+    if (variant === 1) return plusDifferent(rng);
+    return whatIsLeft(rng);
   },
 };
 
@@ -148,18 +159,21 @@ function partOf(rng) {
   });
 }
 
+// Ett bråk delat med ett stambråk: 3/4 ÷ 1/6.
 function fractionByFraction(rng) {
-  let a, b, c, d;
+  const c = 1;
+  let a, b, d;
   do {
-    b = randInt(rng, 2, 9);
-    d = randInt(rng, 2, 9);
+    b = randInt(rng, 2, 8);
+    d = randInt(rng, 2, 8);
     a = properNumerator(rng, b);
-    c = properNumerator(rng, d);
-  } while (a * d === c * b || (a * d) % (b * c) === 0);
+  } while (a * d === c * b);
   const { value, lines } = resultLines(a * d, b * c);
+  const { form, say } = answerForm(value);
   return fractionProblem({
-    prompt: `Beräkna \\(${f(a, b)} \\div ${f(c, d)}\\). ${SIMPLEST}`,
+    prompt: `Beräkna \\(${f(a, b)} \\div ${f(c, d)}\\). ${say}`,
     value,
+    form,
     data: { expr: `(${a}/${b})/(${c}/${d})` },
     solution: [
       c === 1
@@ -179,9 +193,11 @@ function wholeByFraction(rng) {
     const div4 = pick(rng, pd === 2 ? [2, 4] : [4]);
     const top = h * pd + pn;
     const { value, lines } = resultLines(top * div4, pd);
+    const { form, say } = answerForm(value);
     return fractionProblem({
-      prompt: `Beräkna \\(${h}\\tfrac{${pn}}{${pd}} \\div ${f(1, div4)}\\). ${SIMPLEST}`,
+      prompt: `Beräkna \\(${h}\\tfrac{${pn}}{${pd}} \\div ${f(1, div4)}\\). ${say}`,
       value,
+      form,
       data: { expr: `(${h}+${pn}/${pd})/(1/${div4})` },
       solution: [
         `Hur många \\(${f(1, div4)}\\) ryms i \\(${h}\\tfrac{${pn}}{${pd}}\\)? Skriv talet som ett bråk: \\(${h}\\tfrac{${pn}}{${pd}} = ${f(top, pd)}\\).`,
@@ -191,13 +207,19 @@ function wholeByFraction(rng) {
       mistakes: [{ value: q(top, pd * div4), text: `Du multiplicerade med \\(${f(1, div4)}\\). Det ryms ${div4} \\(${f(1, div4)}\\) i varje hel, så svaret blir större.` }],
     });
   }
-  const n = randInt(rng, 1, 6);
-  const b = randInt(rng, 2, 10);
-  const a = properNumerator(rng, b);
+  // Ett heltal delat med ett bråk där täljaren går jämnt upp i heltalet: 6 ÷ 3/4 = 8.
+  let a, b, n;
+  do {
+    a = randInt(rng, 1, 4);
+    b = randInt(rng, a + 1, 8);
+    n = a * randInt(rng, 1, 3);
+  } while (gcd(a, b) !== 1);
   const { value, lines } = resultLines(n * b, a);
+  const { form, say } = answerForm(value);
   return fractionProblem({
-    prompt: `Beräkna \\(${n} \\div ${f(a, b)}\\). ${SIMPLEST}`,
+    prompt: `Beräkna \\(${n} \\div ${f(a, b)}\\). ${say}`,
     value,
+    form,
     data: { expr: `${n}/(${a}/${b})` },
     solution: [
       `Hur många \\(${f(a, b)}\\) ryms i ${n}? Att dela med \\(${f(a, b)}\\) är att multiplicera med \\(${inverted(a, b)}\\).`,
@@ -221,9 +243,9 @@ export const brakDel = {
 // ---------------------------------------------------------------- 7 Bråk, blandad form och tid
 
 function toMixed(rng) {
-  const b = randInt(rng, 2, 12);
+  const b = randInt(rng, 2, 8);
   let a;
-  do a = randInt(rng, b + 1, 5 * b - 1); while (a % b === 0 || gcd(a, b) !== 1);
+  do a = randInt(rng, b + 1, 4 * b - 1); while (a % b === 0 || gcd(a, b) !== 1);
   const w = Math.floor(a / b);
   const r = a % b;
   const value = q(a, b);
@@ -239,7 +261,7 @@ function toMixed(rng) {
 }
 
 function fractionHours(rng) {
-  const b = pick(rng, [2, 3, 4, 5, 6, 10, 12, 15, 20]);
+  const b = pick(rng, [2, 3, 4, 5, 6]);
   let a;
   do a = randInt(rng, 1, 4 * b - 1); while (a % b === 0 || gcd(a, b) !== 1 || a * 4 <= b);
   const minutes = (a * 60) / b;
@@ -263,10 +285,11 @@ function fractionHours(rng) {
   });
 }
 
-const DECIMAL_PARTS = ['0,1', '0,2', '0,3', '0,4', '0,5', '0,6', '0,7', '0,8', '0,9', '0,05', '0,15', '0,25', '0,35', '0,45', '0,55', '0,65', '0,75', '0,85', '0,95'];
+// Bara tiondelar: hundradelar av en timme (3,55 h) är för svåra att räkna i huvudet.
+const DECIMAL_PARTS = ['0,1', '0,2', '0,3', '0,4', '0,5', '0,6', '0,7', '0,8', '0,9'];
 
 function decimalHours(rng) {
-  const whole = randInt(rng, 0, 9);
+  const whole = randInt(rng, 0, 5);
   const part = pick(rng, DECIMAL_PARTS);
   const P = D(part);
   const H = add(q(whole), P);

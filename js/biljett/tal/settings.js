@@ -7,7 +7,7 @@
 // sparas men räknas inte som klarad biljett.
 
 export const PER_CATEGORY = 3;
-export const TIME_SECONDS = 660;
+export const TIME_SECONDS = 900;
 export const MAX_MISTAKES = 2;
 
 // Var försöken och antalet övade frågor sparas i webbläsaren (via createStore).

@@ -44,11 +44,10 @@ function buildKind(container, problem, renderMath) {
       field.append(box('Svar'));
       if (problem.unit) field.append(text(problem.unit, 'bj-field-suffix'));
       break;
+    // Heltalsrutan bara när svaret står i blandad form eller som heltal (form 'mixed'); i bråkform bara ett bråk.
     case 'fraction':
-      field.append(
-        box('Heltal', 'bj-whole'),
-        el('span', { className: 'bj-frac' }, box('Täljare', 'bj-small'), el('span', { className: 'bj-frac-bar' }), box('Nämnare', 'bj-small')),
-      );
+      if (problem.form === 'mixed') field.append(box('Heltal', 'bj-whole'));
+      field.append(el('span', { className: 'bj-frac' }, box('Täljare', 'bj-small'), el('span', { className: 'bj-frac-bar' }), box('Nämnare', 'bj-small')));
       break;
     case 'power':
       field.append(el('span', { className: 'bj-pow' }, math(problem.base, renderMath), box('Exponent', 'bj-small bj-raised')));
@@ -61,6 +60,15 @@ function buildKind(container, problem, renderMath) {
       break;
     case 'pair':
       field.append(text('mellan'), box('Det mindre talet', 'bj-small'), text('och'), box('Det större talet', 'bj-small'));
+      break;
+    // 2^{-3} = □/□ = □: bråket och samma tal i decimalform.
+    case 'fraction-decimal':
+      field.append(
+        math(`${problem.lead} =`, renderMath),
+        el('span', { className: 'bj-frac' }, box('Täljare', 'bj-small'), el('span', { className: 'bj-frac-bar' }), box('Nämnare', 'bj-small')),
+        math('=', renderMath),
+        box('Decimaltal', 'bj-small'),
+      );
       break;
     case 'choices': {
       const group = el('div', { className: 'multi-answers bj-choices', role: 'group' });
@@ -99,11 +107,12 @@ export function renderAnswer(container, problem, renderMath) {
       if (problem.kind === 'choices') {
         return { choices: [...container.querySelectorAll('button[aria-pressed="true"]')].map((b) => b.dataset.option).join('') };
       }
-      return { values: boxes().map((b) => b.value) };
+      const values = boxes().map((b) => b.value);
+      // forms.js läser ett bråk som [heltal, täljare, nämnare], också när heltalsrutan saknas.
+      return { values: problem.kind === 'fraction' && problem.form !== 'mixed' ? ['', ...values] : values };
     },
-    // Ett bråk som inte ska stå i blandad form börjar i täljaren: heltalsrutan används bara för blandad form.
     focusFirst() {
-      const first = problem.kind === 'fraction' && problem.form !== 'mixed' ? boxes()[1] : boxes()[0];
+      const first = boxes()[0];
       if (first) first.focus();
       return Boolean(first);
     },
@@ -118,7 +127,7 @@ export function renderAnswer(container, problem, renderMath) {
         case 'choices': return 'Markera minst ett alternativ.';
         case 'fraction':
           if (allEmpty) { boxes()[0].focus(); return ''; }
-          return 'Skriv ett heltal, eller både täljare och nämnare.';
+          return problem.form === 'mixed' ? 'Skriv ett heltal, eller både täljare och nämnare.' : 'Skriv både täljare och nämnare.';
         case 'sci':
           if (empty) empty.focus();
           return 'Fyll i båda rutorna. Exponenten ska vara ett heltal.';
@@ -128,6 +137,10 @@ export function renderAnswer(container, problem, renderMath) {
         case 'time':
           if (allEmpty) { boxes()[0].focus(); return ''; }
           return 'Skriv timmar och minuter som tal.';
+        case 'fraction-decimal':
+          if (allEmpty) { boxes()[0].focus(); return ''; }
+          if (empty) empty.focus();
+          return 'Fyll i både bråket och decimaltalet. Decimaltalet skrivs med komma, till exempel 0,25.';
         default:
           if (empty) {
             empty.focus();

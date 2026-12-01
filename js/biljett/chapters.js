@@ -20,6 +20,7 @@ export const CHAPTERS = {
     id: 'tal',
     categories: tal.CATEGORIES,
     generate: tal.generate,
+    orderedVariants: true,
     defaults: { per: talSettings.PER_CATEGORY, seconds: talSettings.TIME_SECONDS, mistakes: talSettings.MAX_MISTAKES },
     keys: { runs: talSettings.RUNS_KEY, practiced: talSettings.PRACTICED_KEY },
   },
