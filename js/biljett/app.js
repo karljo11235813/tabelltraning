@@ -1,4 +1,4 @@
-// Biljettsidan (biljett.html och biljett-tal.html, biljetten väljs i chapters.js). Tre skärmar: start (läge, Övas kategorier, historiken), en omgång (biljetten mot
+// Biljettsidan (biljett.html, biljett-tal.html och biljett-algebra.html, biljetten väljs i chapters.js). Tre skärmar: start (läge, Övas kategorier, historiken), en omgång (biljetten mot
 // klockan eller Öva utan tid) och biljettens resultat. Ett fel i biljetten visas på omgångens skärm, med frågan kvar.
 // Allt som går att testa utan webbläsare finns i de andra modulerna i mappen.
 

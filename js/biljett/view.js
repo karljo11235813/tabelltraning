@@ -1,6 +1,7 @@
 // Det som visas, som HTML-text: rena funktioner som går att testa utan webbläsare. Formler står i \( \) och ritas
 // av KaTeX på sidan. Det eleven skrev sätts alltid in som text (esc), aldrig som HTML.
 
+import { arrowsSvg } from './arrows.js';
 import { bubblesSvg } from './bubbles.js';
 import { CATEGORIES } from './categories.js';
 import { checkAnswer, givenText, mistakeFor } from './check.js';
@@ -37,7 +38,7 @@ export function stripHtml(done, current, failedAt = null, categories = CATEGORIE
   }).join('');
 }
 
-// Under ett fel: rätt svar, ett känt fel om svaret var ett sådant, lösningen och bubblorna.
+// Under ett fel: rätt svar, ett känt fel om svaret var ett sådant, lösningen och bubblorna eller pilarna.
 export function feedbackHtml(problem, given) {
   const parts = [`<div class="fb-head">Fel. Rätt svar är ${problem.answer}.</div>`];
   if (given) {
@@ -48,6 +49,7 @@ export function feedbackHtml(problem, given) {
   }
   for (const line of problem.solution) parts.push(`<div class="fb-text">${line}</div>`);
   if (problem.solutionBubbles) parts.push(`<div class="bj-bubbles-wrap">${bubblesSvg(problem.solutionBubbles)}</div>`);
+  if (problem.solutionArrows) parts.push(`<div class="bj-arrows-wrap">${arrowsSvg(problem.solutionArrows)}</div>`);
   return parts.join('');
 }
 

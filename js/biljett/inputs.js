@@ -1,6 +1,11 @@
 // Rutorna under frågan (DOM). En fråga utan kind (Samband och förändring) får en ruta per tal med etikett och enhet;
 // en fråga med kind (Tal och räkning, se forms.js) får rutor efter svarstypen, i den ordning forms.js läser dem.
 // renderAnswer(container, problem, renderMath) → { read, focusFirst, lock, incompleteMessage }.
+//
+// Algebra: ett uttryck eller en ekvation skrivs på en rad med knappen ^ och en förhandsvisning under, som ritar det
+// eleven skriver som matematik (typedToTex, bara tillåtna tecken). x och y och två rötter är två rutor.
+
+import { stripLead, typedToTex } from './algebra-forms.js';
 
 const el = (tag, props = {}, ...children) => {
   const node = Object.assign(document.createElement(tag), props);
@@ -37,9 +42,49 @@ function math(tex, renderMath) {
   return span;
 }
 
+// En rad för ett uttryck eller en ekvation, med ^ och förhandsvisningen.
+function algebraLine(field, problem, renderMath) {
+  if (problem.lead) field.append(math(problem.lead, renderMath));
+  const input = box(problem.kind === 'equation' ? 'Ekvationen' : 'Svar', 'bj-wide');
+  const caret = el('button', { type: 'button', className: 'bj-pow-btn', textContent: '^' });
+  caret.setAttribute('aria-label', 'Upphöjt till');
+  caret.title = 'Upphöjt till, till exempel x^2';
+  const preview = el('div', { className: 'bj-preview' });
+  preview.setAttribute('aria-hidden', 'true');
+  const update = () => {
+    const raw = problem.kind === 'expression' ? stripLead(input.value) : input.value;
+    const tex = raw.trim() === '' ? null : typedToTex(raw);
+    preview.innerHTML = '';
+    if (tex !== null) renderMath(preview, `\\(${tex}\\)`);
+  };
+  input.addEventListener('input', update);
+  // Knappen tar inte fokus från rutan, och ^ hamnar där markören står.
+  caret.addEventListener('mousedown', (e) => e.preventDefault());
+  caret.addEventListener('click', () => {
+    if (input.disabled) return;
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? start;
+    input.value = `${input.value.slice(0, start)}^${input.value.slice(end)}`;
+    input.focus();
+    input.setSelectionRange(start + 1, start + 1);
+    update();
+  });
+  field.append(el('span', { className: 'bj-algebra-line' }, input, caret), preview);
+}
+
 function buildKind(container, problem, renderMath) {
   const field = el('div', { className: `bj-field bj-kind-${problem.kind}` });
   switch (problem.kind) {
+    case 'expression':
+    case 'equation':
+      algebraLine(field, problem, renderMath);
+      break;
+    case 'xy':
+      field.append(math('x =', renderMath), box('x', 'bj-small'), math('y =', renderMath), box('y', 'bj-small'));
+      break;
+    case 'roots':
+      field.append(math('x_1 =', renderMath), box('Den ena lösningen', 'bj-small'), math('x_2 =', renderMath), box('Den andra lösningen', 'bj-small'));
+      break;
     case 'number':
       field.append(box('Svar'));
       if (problem.unit) field.append(text(problem.unit, 'bj-field-suffix'));
@@ -125,6 +170,12 @@ export function renderAnswer(container, problem, renderMath) {
       const allEmpty = boxes().length > 0 && boxes().every((b) => b.value.trim() === '');
       switch (problem.kind) {
         case 'choices': return 'Markera minst ett alternativ.';
+        case 'expression':
+          if (empty) { empty.focus(); return ''; }
+          return 'Jag kan inte läsa uttrycket. Kolla parenteserna, och skriv upphöjt med ^, till exempel x^2.';
+        case 'equation':
+          if (empty) { empty.focus(); return ''; }
+          return 'Skriv ekvationen med ett likhetstecken (=), och kolla parenteserna.';
         case 'fraction':
           if (allEmpty) { boxes()[0].focus(); return ''; }
           return problem.form === 'mixed' ? 'Skriv ett heltal, eller både täljare och nämnare.' : 'Skriv både täljare och nämnare.';

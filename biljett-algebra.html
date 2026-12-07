@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biljett: Algebra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito+Sans:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/decimaltal.css">
+<link rel="stylesheet" href="css/biljett.css">
+</head>
+<body data-ticket="algebra">
+
+<header>
+  <a class="header-title" href="index.html">Tabellträning</a>
+</header>
+
+<main>
+  <div class="card">
+    <a class="back-link" href="index.html">← Tillbaka</a>
+    <div class="page-title-row">
+      <img class="page-title-img" src="img/pages/test.png" alt="">
+      <div>
+        <h2>Biljett: Algebra</h2>
+        <p class="bj-chapter">Inför provet</p>
+      </div>
+    </div>
+
+    <section id="bjStart">
+      <div class="dt-modes" role="group" aria-label="Läge">
+        <button type="button" class="dt-mode" data-mode="ticket" aria-pressed="true">
+          <span class="dt-mode-name">Biljett</span>
+          <span class="dt-mode-desc" id="bjTicketDesc"></span>
+        </button>
+        <button type="button" class="dt-mode" data-mode="practice" aria-pressed="false">
+          <span class="dt-mode-name">Öva</span>
+          <span class="dt-mode-desc">Ingen tid. Efter ett fel ser du lösningen. Du väljer själv vad du övar på.</span>
+        </button>
+      </div>
+
+      <div id="bjPractice" hidden>
+        <h3 class="dt-cats-heading">Kategorier</h3>
+        <div class="category-row" id="bjCategories"></div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" id="bjStartBtn">Starta</button>
+      </div>
+
+      <section id="bjSummary" class="bj-summary"></section>
+
+      <details class="bj-order">
+        <summary>Ordningen i biljetten</summary>
+        <ol id="bjOrder"></ol>
+      </details>
+    </section>
+
+    <section id="bjPlay" hidden>
+      <div class="dt-play-top">
+        <div class="score-line" id="bjCounter"></div>
+        <div class="dt-timer" id="bjTimer" hidden></div>
+        <button type="button" class="dt-quit" id="bjQuit">Avbryt</button>
+      </div>
+      <div class="bj-strip" id="bjStrip" aria-label="Kategorierna"></div>
+
+      <div class="problem-box bj-problem" id="bjProblem">
+        <div class="bj-cat-name" id="bjCatName"></div>
+        <div class="bj-prompt" id="bjPrompt"></div>
+        <div class="bj-note" id="bjNote"></div>
+        <div class="bj-visual" id="bjVisual"></div>
+        <div class="bj-inputs" id="bjInputs"></div>
+        <div class="bj-message" id="bjMessage" aria-live="polite"></div>
+        <div class="feedback" id="bjFeedback"></div>
+      </div>
+
+      <div class="btn-row" id="bjActions">
+        <button type="button" id="bjAction">Svara</button>
+      </div>
+      <div class="btn-row" id="bjFailActions" hidden>
+        <button type="button" id="bjPracticeCat">Öva på den här kategorin</button>
+        <button type="button" id="bjRetry">Försök igen</button>
+        <button type="button" class="dt-secondary" id="bjBackFromFail">Tillbaka</button>
+      </div>
+    </section>
+
+    <section id="bjResult" hidden>
+      <div id="bjResultBody" class="bj-result"></div>
+      <div class="btn-row">
+        <button type="button" id="bjAgain">Försök igen</button>
+        <button type="button" class="dt-secondary" id="bjBack">Tillbaka</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script type="module" src="js/biljett/app.js"></script>
+
+</body>
+</html>

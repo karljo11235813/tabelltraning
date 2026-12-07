@@ -7,6 +7,8 @@ import { MAX_MISTAKES, PER_CATEGORY, TIME_SECONDS } from './settings.js';
 import { PRACTICED_KEY, RUNS_KEY } from './history.js';
 import * as tal from './tal/categories.js';
 import * as talSettings from './tal/settings.js';
+import * as algebra from './algebra/categories.js';
+import * as algebraSettings from './algebra/settings.js';
 
 export const CHAPTERS = {
   samband: {
@@ -23,6 +25,14 @@ export const CHAPTERS = {
     orderedVariants: true,
     defaults: { per: talSettings.PER_CATEGORY, seconds: talSettings.TIME_SECONDS, mistakes: talSettings.MAX_MISTAKES },
     keys: { runs: talSettings.RUNS_KEY, practiced: talSettings.PRACTICED_KEY },
+  },
+  algebra: {
+    id: 'algebra',
+    categories: algebra.CATEGORIES,
+    generate: algebra.generate,
+    orderedVariants: true,
+    defaults: { per: algebraSettings.PER_CATEGORY, seconds: algebraSettings.TIME_SECONDS, mistakes: algebraSettings.MAX_MISTAKES },
+    keys: { runs: algebraSettings.RUNS_KEY, practiced: algebraSettings.PRACTICED_KEY },
   },
 };
 

@@ -9,6 +9,9 @@
 //   time      [timmar, minuter]          answerValue q i minuter
 //   pair      [tal, tal]                 answerValue [q, q], i vilken ordning som helst
 //   choices   given.choices "ZQR"        answerValue id:na, options [{ id, text, tex? }]
+//   xy        [x, y]                     answerValue [q, q], i den ordningen (Algebra, ekvationssystem)
+//   roots     [x₁, x₂]                   answerValue [q, q], i vilken ordning som helst (Algebra, andragradsekvationer)
+//   expression, equation                 en rad med ett uttryck eller en ekvation, rättad i algebra-forms.js
 //   fraction-decimal [täljare, nämnare, decimaltal]  answerValue q med ändlig decimalform, lead = det som står före
 //             likheten ("2^{-3}"); båda delarna ska vara rätt, och ett vanligt fel känns igen i vilken del det än står
 //
@@ -17,6 +20,7 @@
 
 import { gcd } from '../representationer/rational.js';
 import { absq, add, div, eq, isInt, lt, mul, parseAnswer, q, sub } from './numbers.js';
+import { algebraMistake, algebraText, checkAlgebra } from './algebra-forms.js';
 
 const TEN = q(10);
 const ONE = q(1);
@@ -29,7 +33,11 @@ export const FORM_NOTES = {
   sci: 'Värdet är rätt, men i grundpotensform ska talet framför 10 vara minst 1 och mindre än 10.',
   time: 'Värdet är rätt, men minuterna ska vara färre än 60.',
   'fraction-decimal': 'Värdet är rätt, men bråket ska ha heltal i täljaren och nämnaren.',
+  expression: 'Det är rätt, men inte förenklat så långt som möjligt.',
+  equation: 'Ekvationen stämmer, men skriv upp den som texten säger, utan att börja lösa den.',
 };
+
+const isAlgebra = (problem) => problem.kind === 'expression' || problem.kind === 'equation';
 
 export function formNote(problem) {
   if (problem.formNote) return problem.formNote;
@@ -150,7 +158,9 @@ function read(problem, given) {
       const t = readTime(values);
       return t && { value: t.minutes, form: isTimeForm(t) };
     }
-    case 'pair': {
+    case 'pair':
+    case 'roots':
+    case 'xy': {
       const a = parseAnswer(values[0]);
       const b = parseAnswer(values[1]);
       return a && b ? { value: [a, b], form: true } : null;
@@ -173,13 +183,15 @@ function read(problem, given) {
 function sameValue(problem, a, b) {
   if (problem.kind === 'fraction-decimal') return eq(a[0], b) && eq(a[1], b);
   if (problem.kind === 'sci') return sciEq(a, b);
-  if (problem.kind === 'pair') return samePair(a, b);
+  if (problem.kind === 'pair' || problem.kind === 'roots') return samePair(a, b);
+  if (problem.kind === 'xy') return eq(a[0], b[0]) && eq(a[1], b[1]);
   if (problem.kind === 'choices') return sameChoices(problem, a, b);
   return eq(a, b);
 }
 
 // { complete, correct, wrongForm }.
 export function checkKind(problem, given) {
+  if (isAlgebra(problem)) return checkAlgebra(problem, given);
   const answer = read(problem, given);
   if (!answer) return { complete: false, correct: false, wrongForm: false };
   const valueOk = sameValue(problem, answer.value, problem.answerValue);
@@ -188,9 +200,10 @@ export function checkKind(problem, given) {
 
 // Texten för ett känt vanligt fel, eller null.
 export function kindMistake(problem, given) {
+  if (isAlgebra(problem)) return algebraMistake(problem, given);
   const answer = read(problem, given);
   if (!answer) return null;
-  const key = problem.kind === 'sci' ? 'sci' : problem.kind === 'pair' ? 'pair' : problem.kind === 'choices' ? 'choices' : 'value';
+  const key = { sci: 'sci', pair: 'pair', roots: 'pair', xy: 'xy', choices: 'choices' }[problem.kind] ?? 'value';
   // Bråket och decimaltalet: felet i den del som är fel.
   const matches = problem.kind === 'fraction-decimal'
     ? (m) => answer.value.some((v) => eq(v, m.value))
@@ -212,6 +225,10 @@ export function kindText(problem, given) {
     case 'sci': return `${v[0]} · 10^${v[1]}`;
     case 'time': return `${v[0] || 0} h ${v[1] || 0} min`;
     case 'pair': return `${v[0]} och ${v[1]}`;
+    case 'xy': return `x = ${v[0]}, y = ${v[1]}`;
+    case 'roots': return `x₁ = ${v[0]}, x₂ = ${v[1]}`;
+    case 'expression':
+    case 'equation': return algebraText(problem, given);
     case 'fraction-decimal': return `${v[0]}/${v[1]} = ${v[2]}`;
     case 'choices': {
       const chosen = new Set(trim(given.choices));

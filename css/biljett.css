@@ -164,3 +164,14 @@
   .bj-strip { gap: 3px; }
   .bj-strip-box { border-width: 1.5px; border-radius: 6px; }
 }
+/* Biljetten Algebra (js/biljett/inputs.js och arrows.js): en rad för uttryck och ekvationer med ^ och förhandsvisning,
+   och pilarna mellan termerna i två parenteser. */
+.bj-field.bj-kind-expression, .bj-field.bj-kind-equation { flex-wrap: wrap; }
+.bj-algebra-line { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; }
+.bj-input.bj-wide { width: min(100%, 24ch); text-align: left; }
+.bj-pow-btn { font-family: "Baloo 2", sans-serif; font-size: 1.4rem; font-weight: 700; min-width: 48px; min-height: 48px; padding: 4px 12px; }
+.bj-preview { flex-basis: 100%; min-height: 1.8em; font-size: clamp(1.3rem, 3vw, 1.8rem); color: var(--text); }
+.bj-arrows-wrap { margin: 10px 0; overflow-x: auto; }
+.bj-arrows { max-width: 100%; height: auto; color: var(--text); }
+.bj-arrows text { fill: currentColor; font-family: "Nunito Sans", sans-serif; }
+.bj-dist-arrow, .bj-dist-arrow-head { fill: none; stroke: var(--accent-strong, var(--accent)); }
