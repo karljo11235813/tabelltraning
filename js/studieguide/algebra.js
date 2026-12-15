@@ -31,8 +31,14 @@ export const ALGEBRA = {
 
   documents: [
     { id: 'larandemal', group: 'larandemal', title: 'Lärandemål i algebra', file: 'larandemal_algebra_ak9', desc: 'Vad du ska kunna i kapitlet, med exempel, nivåer och nyckelord.' },
-    { id: 'ovningsprov1A', group: 'ovningsprov', title: 'Övningsprov 1A', file: 'ovningsprov1A_algebra' },
-    { id: 'ovningsprov2A', group: 'ovningsprov', title: 'Övningsprov 2A', file: 'ovningsprov2A_algebra' },
+    {
+      id: 'ovningsprov1A', group: 'ovningsprov', title: 'Övningsprov 1A', file: 'ovningsprov1A_algebra',
+      extras: [{ label: 'English', file: 'ovningsprov1A_algebra_en.html' }, { label: 'English PDF', file: 'ovningsprov1A_algebra_en.pdf' }],
+    },
+    {
+      id: 'ovningsprov2A', group: 'ovningsprov', title: 'Övningsprov 2A', file: 'ovningsprov2A_algebra',
+      extras: [{ label: 'English', file: 'ovningsprov2A_algebra_en.html' }, { label: 'English PDF', file: 'ovningsprov2A_algebra_en.pdf' }],
+    },
     { id: 'ovningsprov3A', group: 'ovningsprov', title: 'Övningsprov 3A', file: 'ovningsprov3A_algebra' },
     { id: 'ovningsprov4A', group: 'ovningsprov', title: 'Övningsprov 4A', file: 'ovningsprov4A_algebra' },
     { id: 'ovningsprov1B', group: 'ovningsprov', title: 'Övningsprov 1B', file: 'ovningsprov1B_algebra' },
