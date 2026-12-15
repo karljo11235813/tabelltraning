@@ -40,11 +40,16 @@ function docHtml(guide, doc) {
   return `<div class="sg-doc">`
     + `<div class="sg-doc-title">${esc(doc.title)}</div>`
     + (doc.desc ? `<div class="sg-doc-desc">${esc(doc.desc)}</div>` : '')
-    + `<div class="sg-doc-links"><a class="sg-btn" ${linkAttrs(`${base}.html`)}>Webb</a><a class="sg-btn" ${linkAttrs(`${base}.pdf`)}>PDF</a></div>`
+    + `<div class="sg-doc-links"><a class="sg-btn" ${linkAttrs(`${base}.html`)}>Webb</a><a class="sg-btn" ${linkAttrs(`${base}.pdf`)}>PDF</a>`
+    + (doc.extras ?? []).map((e) => `<a class="sg-btn" ${linkAttrs(`${guide.folder}${e.file}`)}>${esc(e.label)}</a>`).join('') + '</div>'
     + '</div>';
 }
 
-const section = (id, title, body, extra = '') => `<section class="sg-section ${extra}" id="${id}"><h3>${esc(title)}</h3>${body}</section>`;
+// En sektion som går att fälla ihop (<details>): ikonen (img/studieguide/<id utan sg->.webp, generate_studyguide_icons.py),
+// rubriken och en kort sammanfattning (meta) i raden som klickas, och innehållet under. open: öppen från början.
+const section = (id, title, body, { open = false, meta = '' } = {}) => `<details class="sg-section"${open ? ' open' : ''} id="${id}">`
+  + `<summary><img class="sg-icon" src="img/studieguide/${id.slice(3)}.webp" alt=""><h3>${esc(title)}</h3>`
+  + (meta ? `<span class="sg-meta">${esc(meta)}</span>` : '') + `</summary><div class="sg-body">${body}</div></details>`;
 const docsOf = (guide, group) => guide.documents.filter((d) => d.group === group);
 
 function weekHtml(guide, w, current) {
@@ -60,6 +65,31 @@ function weekHtml(guide, w, current) {
     + '</div></div>';
 }
 
+// Boken: en rad per delkapitel med sidor och en filmknapp, sedan de extra sidorna.
+function bookHtml(book) {
+  const rows = book.chapters.map((ch) => `<div class="sg-chapter"><span class="sg-chapter-nr">${esc(ch.nr)}</span>`
+    + `<span class="sg-chapter-title">${esc(ch.title)}</span><span class="sg-chapter-pages">${esc(ch.pages)}</span>`
+    + (ch.video ? `<a class="sg-btn" ${linkAttrs(ch.video)}>Film</a>` : '<span></span>') + '</div>');
+  const extra = (book.extra ?? []).map((e) => `<div class="sg-chapter sg-chapter-extra"><span class="sg-chapter-nr"></span>`
+    + `<span class="sg-chapter-title">${esc(e.title)}</span><span class="sg-chapter-pages">${esc(e.pages)}</span><span></span></div>`);
+  return (book.intro ? `<p class="sg-note">${esc(book.intro)}</p>` : '') + `<div class="sg-chapters">${[...rows, ...extra].join('')}</div>`;
+}
+
+// Arbetsbladen från Matematik XYZ: en grupp per årskurs med länkar till bladen hos Matematik XYZ.
+function xyzHtml(xyz) {
+  const groups = xyz.groups.map((g) => `<div class="sg-xyz-group"><h4>${esc(g.title)}</h4><div class="sg-xyz-list">`
+    + g.sheets.map((sh) => `<a class="sg-xyz-link" ${linkAttrs(sh.href)}><span class="sg-xyz-code">${esc(sh.code)}</span> ${esc(sh.title)}</a>`).join('')
+    + '</div></div>');
+  return (xyz.intro ? `<p class="sg-note">${esc(xyz.intro)}</p>` : '') + groups.join('');
+}
+
+// Sammanfattningen i planeringens rad: veckan vi är i nu, eller inget utanför planeringen.
+function nowText(guide, current) {
+  const w = guide.weeks.find((x) => x.year === current.year && x.week === current.week);
+  if (!w) return '';
+  return w.off ? `Nu: ${w.title}` : `Nu: vecka ${w.week}, ${w.title}`;
+}
+
 // Hela sidan. today avgör vilken vecka som markeras (i dag som standard).
 export function guideHtml(guide, today = new Date()) {
   const current = isoWeekOf(today);
@@ -67,9 +97,10 @@ export function guideHtml(guide, today = new Date()) {
   parts.push(section('sg-prov', 'Inför provet',
     (guide.test?.text ? `<p class="sg-test">${esc(guide.test.text)}</p>` : '')
     + (guide.ticket ? `<a class="sg-ticket" href="${esc(guide.ticket.href)}"><span class="sg-ticket-title">${esc(guide.ticket.title)}</span><span class="sg-ticket-text">${esc(guide.ticket.text)}</span></a>` : ''),
-    'sg-first'));
+    { open: true }));
   const goals = docsOf(guide, 'larandemal');
   if (goals.length) parts.push(section('sg-larandemal', 'Lärandemål', `<div class="sg-docs">${goals.map((d) => docHtml(guide, d)).join('')}</div>`));
+  if (guide.book) parts.push(section('sg-bok', guide.book.title, bookHtml(guide.book), { meta: `${guide.book.chapters.length} delkapitel` }));
   if (guide.links?.length) {
     parts.push(section('sg-begrepp', 'Begrepp', `<div class="sg-docs">${guide.links.map((l) => `<div class="sg-doc"><div class="sg-doc-title">${esc(l.title)}</div>`
       + (l.desc ? `<div class="sg-doc-desc">${esc(l.desc)}</div>` : '')
@@ -78,11 +109,12 @@ export function guideHtml(guide, today = new Date()) {
   if (guide.weeks?.length) {
     parts.push(section('sg-planering', 'Planering vecka för vecka',
       (guide.planNote ? `<p class="sg-note">${esc(guide.planNote)}</p>` : '')
-      + `<div class="sg-weeks">${guide.weeks.map((w) => weekHtml(guide, w, current)).join('')}</div>`));
+      + `<div class="sg-weeks">${guide.weeks.map((w) => weekHtml(guide, w, current)).join('')}</div>`, { meta: nowText(guide, current) }));
   }
   const tests = docsOf(guide, 'ovningsprov');
-  if (tests.length) parts.push(section('sg-ovningsprov', 'Övningsprov', `<p class="sg-note">Facit står sist i varje prov.</p><div class="sg-docs sg-docs-grid">${tests.map((d) => docHtml(guide, d)).join('')}</div>`));
+  if (tests.length) parts.push(section('sg-ovningsprov', 'Övningsprov', `<p class="sg-note">Facit står sist i varje prov.</p><div class="sg-docs sg-docs-grid">${tests.map((d) => docHtml(guide, d)).join('')}</div>`, { meta: `${tests.length} prov` }));
   const sheets = docsOf(guide, 'arbetsblad');
-  if (sheets.length) parts.push(section('sg-arbetsblad', 'Arbetsblad', `<div class="sg-docs">${sheets.map((d) => docHtml(guide, d)).join('')}</div>`));
+  if (sheets.length) parts.push(section('sg-arbetsblad', 'Arbetsblad', `<div class="sg-docs">${sheets.map((d) => docHtml(guide, d)).join('')}</div>`, { meta: `${sheets.length} arbetsblad` }));
+  if (guide.xyz) parts.push(section('sg-xyz', guide.xyz.title, xyzHtml(guide.xyz), { meta: `${guide.xyz.groups.reduce((n, g) => n + g.sheets.length, 0)} blad, åk 7–9` }));
   return parts.join('');
 }

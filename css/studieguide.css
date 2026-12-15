@@ -1,8 +1,18 @@
 /* Studieguiden (studieguide-algebra.html, js/studieguide/). Laddas efter styles.css och använder dess färger, så att
    sidan fungerar i ljust och mörkt tema. */
 .sg-subtitle { margin: 2px 0 0; color: var(--text-muted); font-weight: 700; }
-.sg-content { display: grid; gap: 22px; }
-.sg-section h3 { margin: 0 0 10px; font-size: 1.15rem; color: var(--accent); border-bottom: 2px solid var(--accent-soft); padding-bottom: 4px; }
+.sg-content { display: grid; gap: 8px; }
+/* Varje sektion fälls ihop (<details>): raden med ikon, rubrik, sammanfattning och en pil som vrids när den är öppen. */
+.sg-section > summary { display: flex; align-items: center; gap: 10px; padding: 6px 4px; border-bottom: 2px solid var(--accent-soft); cursor: pointer; list-style: none; border-radius: 6px; }
+.sg-section > summary::-webkit-details-marker { display: none; }
+.sg-section > summary::after { content: "▸"; margin-left: 8px; color: var(--accent); font-size: 1.3rem; line-height: 1; transition: transform 0.15s; }
+.sg-section[open] > summary::after { transform: rotate(90deg); }
+.sg-section > summary:hover { background: var(--accent-soft); }
+.sg-section > summary:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
+.sg-section h3 { flex: 1; margin: 0; font-size: 1.15rem; color: var(--accent); }
+.sg-meta { flex: 0 1 auto; max-width: 40%; color: var(--text-muted); font-size: 0.9rem; text-align: right; }
+.sg-body { padding: 10px 0 8px; }
+.sg-icon { width: 44px; height: 44px; flex-shrink: 0; object-fit: contain; }
 .sg-note { margin: 0 0 10px; color: var(--text-muted); }
 .sg-test { margin: 0 0 10px; font-weight: 700; font-size: 1.05rem; }
 
@@ -43,3 +53,25 @@
   .sg-week-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
   .sg-now { margin-top: 0; }
 }
+
+/* Boken: delkapitel, sidor och en filmknapp på en rad; på en telefon hamnar sidorna och knappen under titeln. */
+.sg-chapters { display: grid; gap: 6px; }
+.sg-chapter { display: grid; grid-template-columns: 40px 1fr auto auto; align-items: center; gap: 4px 12px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; }
+.sg-chapter-nr { font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 1.1rem; color: var(--accent-strong); }
+.sg-chapter-title { font-weight: 700; }
+.sg-chapter-pages { color: var(--text-muted); white-space: nowrap; }
+.sg-chapter-extra { border-style: dashed; }
+@media (max-width: 560px) {
+  .sg-chapter { grid-template-columns: 40px 1fr auto; }
+  .sg-chapter-pages { grid-column: 2; grid-row: 2; }
+  .sg-chapter .sg-btn, .sg-chapter > span:last-child { grid-column: 3; grid-row: 1 / span 2; }
+}
+
+/* Arbetsbladen från Matematik XYZ: en grupp per årskurs, länkarna i två kolumner (en på en telefon). */
+.sg-xyz-group + .sg-xyz-group { margin-top: 14px; }
+.sg-xyz-group h4 { margin: 0 0 6px; font-size: 1rem; }
+.sg-xyz-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px; }
+.sg-xyz-link { display: block; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; color: var(--text); text-decoration: none; }
+.sg-xyz-link:hover { border-color: var(--accent); background: var(--accent-soft); }
+.sg-xyz-link:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
+.sg-xyz-code { font-weight: 800; color: var(--accent-strong); white-space: nowrap; }
