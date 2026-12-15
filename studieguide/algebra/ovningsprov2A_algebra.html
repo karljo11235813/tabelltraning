@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Övningsprov 2A – Algebra (utan skrivutrymme)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<style>
+  @page { size: A4; margin: 12mm 15mm; }
+  * { box-sizing: border-box; }
+  html { background: #e9e9ec; }
+  body {
+    margin: 0;
+    font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+    font-size: 11.5pt;
+    line-height: 1.38;
+    color: #161616;
+    background: #e9e9ec;
+  }
+
+  /* En .page = ett A4-blad (297 mm − 2·12 mm marginal). Skrivytor är flex-spacers. */
+  .page {
+    position: relative;
+    width: 180mm;
+    height: 272mm;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    margin: 10mm auto;
+    padding: 0;
+    box-shadow: 0 0 0 12mm #fff, 0 2px 14mm rgba(0,0,0,.18);
+    break-after: page;
+    overflow: hidden;
+  }
+  .page:last-of-type { break-after: auto; }
+  /* En sida där innehållet inte ryms får en röd ram på skärmen (sätts av skriptet längst ned). */
+  .page.for-full { outline: 3px solid #c0392b; }
+  @media print {
+    html, body { background: #fff; }
+    .page { margin: 0; box-shadow: none; outline: none; }
+  }
+
+  .sidhuvud {
+    display: flex; justify-content: space-between;
+    font-size: 9.5pt; color: #555;
+    border-bottom: 1px solid #c9d3e2;
+    padding-bottom: 1mm; margin-bottom: 4mm;
+  }
+
+  /* Första sidan */
+  .topp { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 4mm; }
+  h1 { font-size: 26pt; font-weight: 700; letter-spacing: -0.3px; margin: 0; line-height: 1.1; }
+  .underrubrik { font-size: 14pt; color: #1f4e8c; font-weight: 700; margin-top: 1mm; }
+  .namn { font-size: 11pt; padding-bottom: 1mm; }
+  .info {
+    display: grid; grid-template-columns: auto 1fr; gap: 0.6mm 4mm;
+    font-size: 10.5pt; margin-bottom: 3mm;
+  }
+  .info b { color: #1f4e8c; }
+  .granser { width: 100%; border-collapse: collapse; font-size: 9.5pt; line-height: 1.25; }
+  .granser th, .granser td { border: 1px solid #b9c4d6; padding: 0.9mm 2mm; text-align: left; }
+  .granser th { background: #eef3fa; color: #1f4e8c; }
+  .granser td:first-child { font-weight: 700; white-space: nowrap; }
+  .granser td:last-child { color: #444; }
+
+  /* Uppgifter */
+  .avdelare { border-top: 1.5px solid #c9d3e2; margin: 3mm 0 3.5mm 0; }
+  .uppg { display: flex; gap: 2.5mm; }
+  .nr { flex-shrink: 0; width: 8mm; font-weight: 700; font-size: 13pt; color: #1f4e8c; line-height: 1.2; }
+  .uppg > .innehall { flex: 1; min-width: 0; }
+  .poang { flex-shrink: 0; font-weight: 700; color: #1f4e8c; white-space: nowrap; }
+  .uppg p { margin: 0 0 1.5mm 0; }
+  ol.delar {
+    list-style: none;
+    counter-reset: del;
+    margin: 1mm 0 1.5mm 0;
+    padding: 0 0 0 7mm;
+  }
+  ol.delar > li {
+    counter-increment: del;
+    position: relative;
+    margin: 0 0 1.4mm 0;
+  }
+  ol.delar > li::before {
+    content: counter(del, lower-alpha) ")";
+    position: absolute;
+    left: -6.5mm;
+    font-weight: 700;
+  }
+  ol.delar.tva { columns: 2; column-gap: 10mm; }
+  ol.delar.tva > li { break-inside: avoid; }
+  ol.delar.tre { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 10mm; margin-bottom: 0; }
+  ol.delar.tre > li { margin-bottom: 0; }
+  .tva-rakningar { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8mm; margin-left: 7mm; }
+  .tva-rakningar .vem { margin: 1mm 0 0 0; font-weight: 700; }
+  .tva-rakningar .handrakning { margin: 0 0 2mm 0; font-size: 0.9em; }
+  .instr { font-weight: 700; }
+
+  .svarslinje {
+    display: inline-block;
+    min-width: 32mm;
+    border-bottom: 1.2px solid #161616;
+    margin-left: 1.5mm;
+    transform: translateY(-1mm);
+  }
+  .svarslinje.lang { min-width: 45mm; }
+  .endast { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 3.5mm 0; }
+  .endast .svar { white-space: nowrap; }
+  .linjer { margin: 1mm 0 0 0; }
+  .linjer div { height: 9mm; border-bottom: 1px solid #555; }
+
+  /* Skrivytor: vikten anger hur stor del av ledig höjd ytan får */
+  .yta   { flex: 1 1 0; min-height: 4mm; }
+  .yta-2 { flex: 2 1 0; min-height: 8mm; }
+  .yta-3 { flex: 3 1 0; min-height: 12mm; }
+  .fast  { flex: 0 0 auto; }
+
+  /* Uppgift 1: uttrycken att ringa in */
+  .alternativ {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5mm 6mm;
+    margin: 4mm 0 2mm 0; font-size: 12pt;
+  }
+  .alternativ b { color: #1f4e8c; margin-right: 2mm; }
+
+  /* Uppgift 3: frågor bredvid grafen */
+  .rad { display: flex; gap: 5mm; align-items: flex-start; }
+  .rad > .text { flex: 1; min-width: 0; }
+  .rad > svg { flex-shrink: 0; }
+
+  /* Uppgift 4: sant eller falskt */
+  .sf { width: 100%; border-collapse: collapse; font-size: 11pt; line-height: 1.3; margin: 2mm 0 1mm 0; }
+  .sf th, .sf td { border: 1px solid #555; padding: 1.7mm 2mm; text-align: left; vertical-align: middle; }
+  .sf th { background: #eef3fa; }
+  .sf td.bokstav { width: 7mm; text-align: center; font-weight: 700; }
+  .sf .ruta { width: 15mm; text-align: center; }
+  .sf th.ruta { font-size: 9pt; line-height: 1.15; }
+
+  /* Tabeller i uppgifterna */
+  .tabell { border-collapse: collapse; margin: 1.5mm 0 2mm 0; }
+  .tabell th, .tabell td { border: 1px solid #555; padding: 1.2mm 3mm; }
+  .tabell th { background: #eef3fa; text-align: left; }
+  .tabell td.tal { text-align: right; }
+  .vardetabell td { width: 13mm; height: 9mm; text-align: center; }
+  .vardetabell th { width: 10mm; text-align: center; }
+
+  /* Matematik utan KaTeX: stående bråk och rottecken */
+  .br {
+    display: inline-flex; flex-direction: column; vertical-align: middle;
+    text-align: center; font-size: 0.92em; line-height: 1.15; margin: 0 0.15em;
+  }
+  .br > span:first-child { border-bottom: 1px solid currentColor; padding: 0 0.2em; }
+  .rot > span { border-top: 1px solid currentColor; padding: 0 0.1em; }
+
+  /* Koordinatsystem (ritas av skriptet längst ned, 1 enhet = 1 mm) */
+  svg.koord { display: block; overflow: visible; }
+  svg.koord .ruta { fill: none; stroke: #d3dae4; stroke-width: 0.2; }  /* alla rutnät: koordinatsystem, tomma rutnät, rutat papper */
+  svg.koord .axel { stroke: #333; stroke-width: 0.35; }
+  svg.koord .streck { stroke: #333; stroke-width: 0.3; }
+  svg.koord .pil { fill: #333; }
+  svg.koord text {
+    font-family: Arial, sans-serif; font-size: 2.7px; fill: #333;
+    paint-order: stroke; stroke: #fff; stroke-width: 0.8px; stroke-linejoin: round;
+  }
+  svg.koord text.namn { font-size: 3.4px; font-style: italic; }
+  svg.koord text.etikett { font-size: 3.1px; font-weight: 700; fill: #161616; }
+  svg.koord .graf { stroke: #161616; stroke-width: 0.55; fill: none; }
+  svg.koord .graf.streckad { stroke: #1f4e8c; stroke-dasharray: 1.6 1; }
+  svg.koord .punkt { fill: #1f4e8c; }
+  svg.koord .ratvinkel { stroke: #1f4e8c; stroke-width: 0.3; fill: none; }
+
+  /* ---------------- Facit ---------------- */
+  .facitblad {
+    width: 180mm;
+    margin: 10mm auto;
+    background: #fff;
+    box-shadow: 0 0 0 12mm #fff, 0 2px 14mm rgba(0,0,0,.18);
+    break-before: page;
+    font-size: 10pt;
+    line-height: 1.35;
+  }
+  @media print { .facitblad { margin: 0; box-shadow: none; } }
+  .facitrubrik {
+    display: flex; justify-content: space-between; align-items: baseline;
+    border-bottom: 2.5px solid #1f4e8c;
+    padding-bottom: 1.2mm; margin-bottom: 2.5mm;
+  }
+  .facitrubrik h2 { margin: 0; font-size: 17pt; color: #1f4e8c; }
+  .facitrubrik span { font-size: 10pt; color: #555; }
+  .facitinfo { font-size: 9.5pt; color: #333; margin: 0 0 2mm 0; }
+  .fuppg {
+    display: flex; gap: 2.5mm;
+    break-inside: avoid;
+    padding: 1.8mm 0 2.2mm 0;
+    border-bottom: 1px solid #d9e2ef;
+  }
+  .fuppg:last-child { border-bottom: none; }
+  .fuppg > .innehall { flex: 1; min-width: 0; }
+  .fuppg .nr { font-size: 11pt; }
+  .fuppg p { margin: 0 0 1mm 0; }
+  .fuppg .poang { font-size: 9.5pt; }
+  .sv { color: #1f4e8c; }
+  .del { font-weight: 700; margin-right: 1mm; }
+  .bedomning {
+    font-size: 9pt; color: #333;
+    background: #f6f6f6; border-radius: 1mm;
+    padding: 1mm 2.5mm; margin-top: 1.2mm;
+  }
+  .bedomning b { color: #161616; }
+  .fuppg .tabell { font-size: 9.5pt; }
+  .fuppg .tabell td, .fuppg .tabell th { padding: 0.8mm 2.5mm; text-align: center; }
+  .fuppg .tabell td:first-child, .fuppg .tabell th:first-child { text-align: left; }
+  .nw { white-space: nowrap; }
+  .sant { color: #2d6a2d; font-weight: 700; }
+  .falskt { color: #a33a12; font-weight: 700; }
+
+  /* Bilder och tabeller i 2A–2B */
+  .bild { display: block; flex-shrink: 0; height: auto; }
+  .rad.mitt { align-items: center; }
+  .citat { font-style: italic; }
+  .tom { display: inline-block; min-width: 11mm; height: 5.5mm; }
+  .val { display: flex; gap: 9mm; margin: 2mm 0 1mm 7mm; font-size: 12pt; align-items: center; }
+  .hartabell { border-collapse: collapse; font-size: 9.5pt; line-height: 1.2; }
+  .hartabell th, .hartabell td { padding: 0.5mm 2mm; text-align: right; }
+  .hartabell th { font-size: 8.5pt; font-weight: 700; }
+  .hartabell th.rubrik { text-align: center; font-size: 10pt; }
+  .hartabell th.radrubrik { text-align: right; font-size: 10pt; vertical-align: middle; padding-right: 3mm; }
+  .hartabell td.namn { text-align: left; font-weight: 700; font-size: 8.5pt; }
+  .hartabell .sum { border-left: 1.2px solid #161616; }
+  .hartabell tr.summa td { border-top: 1.2px solid #161616; }
+  .hartabell tr.summa td.tom-cell { border-top: none; }
+  /* Slutprovets första sida: tätare tabell och alternativ, så att uppgift 1 och 2 ryms */
+  .sf.tat { font-size: 10pt; line-height: 1.25; margin-top: 1.5mm; }
+  .sf.tat th, .sf.tat td { padding: 0.9mm 1.6mm; }
+  .sf.tat .ruta { width: 13mm; }
+  .alternativ.tat { gap: 2.5mm 6mm; margin: 2mm 0 1mm 0; font-size: 11.5pt; }
+  /* Rutat papper i svarsytor (slutprovets uppgift 10), ritat av rutat() med samma linjer som alla rutnät */
+  .rutat { position: relative; }
+  /* Areaenheten i uppgift 11: en färgad ruta med texten = 1 a.e. */
+  svg.koord rect.ae { fill: #b7c8e2; }
+  svg.koord text.ae { font-size: 3.6px; font-weight: 700; fill: #1f4e8c; }
+  svg.rutat-nat { position: absolute; top: 2mm; }
+
+  /* Algebra: KaTeX, talföljdstabeller, egna figurer och pizzamenyn */
+  .katex { font-size: 1.08em; }
+  .katex-display { margin: 1mm 0; }
+  .katex-display.fleqn > .katex { padding-left: 0; }
+  .system { margin: 0.5mm 0 1.5mm 7mm; }
+  .handrakning { margin: 1mm 0 2mm 7mm; font-size: 1.25em; }
+  .handrakning .katex-display { margin: 0.4mm 0; }
+  ul.krav { margin: 0 0 1.5mm 0; padding-left: 6mm; font-weight: 700; }
+  .foljd th, .foljd td { text-align: center; min-width: 14mm; height: 9mm; }
+  svg.figur { display: block; flex-shrink: 0; }
+  svg.figur text { font-family: KaTeX_Main, 'Times New Roman', serif; font-size: 4.4px; fill: #161616; }
+  svg.figur .var { font-family: KaTeX_Math, 'Times New Roman', serif; font-style: italic; }
+  svg.figur text.hörn { font-family: Arial, sans-serif; font-size: 4px; font-weight: 700; }
+  svg.figur .pil { stroke: #161616; stroke-width: 0.3; }
+  .meny { width: 74mm; flex-shrink: 0; border: 1px solid #999; padding: 2mm 3mm 2mm 3mm; position: relative;
+    font-size: 7.6pt; line-height: 1.15; margin: 8mm 0 0 0; }
+  .meny-rubrik { font-weight: 900; font-size: 15pt; letter-spacing: 0.4px; margin: 1mm 0 0.5mm 0; }
+  .meny table { width: 100%; border-collapse: collapse; }
+  .meny th { text-align: right; font-size: 8pt; padding: 0 0 1mm 2mm; }
+  .meny td { vertical-align: top; padding: 0.3mm 0; }
+  .meny td.pris { text-align: right; color: #b0412a; font-weight: 700; white-space: nowrap; padding-left: 2mm; }
+  .meny .pn span { font-size: 7pt; color: #333; }
+  .meny-lask { position: absolute; top: -8mm; right: -4mm; width: 30mm; }
+
+  /* ---------------- Kompakt version utan skrivutrymme (tools/kompakt_prov.py) ---------------- */
+  @page {
+    @top-left { content: "Övningsprov 2A · Algebra"; font: 9.5pt Arial, sans-serif; color: #555; vertical-align: bottom; padding-bottom: 3mm; }
+    @top-right { content: "Sida " counter(page); font: 9.5pt Arial, sans-serif; color: #555; vertical-align: bottom; padding-bottom: 3mm; }
+  }
+  @page :first { @top-left { content: none; } @top-right { content: none; } }
+  @page facit { @top-left { content: none; } @top-right { content: none; } }
+  .facitblad { page: facit; }
+  .prov {
+    width: 180mm;
+    background: #fff;
+    margin: 10mm auto;
+    box-shadow: 0 0 0 12mm #fff, 0 2px 14mm rgba(0,0,0,.18);
+  }
+  @media print { .prov { margin: 0; box-shadow: none; } }
+  .prov .uppg { break-inside: avoid; }
+  .prov .uppg:has(> .nr:empty) { break-before: avoid; margin-top: 1mm; }  /* en deluppgift utan nummer (6b) hör till uppgiften före */
+  .prov .avdelare { break-after: avoid; margin: 4mm 0; }
+
+  /* Sant, falskt eller det beror på: svaret Det beror på och nivån i facit */
+  .beror { color: #8a5a00; font-weight: 700; }
+  .sftagg { font-size: 8.4pt; color: #66707f; }
+
+  /* Uppgift 8: teskylt, kvitton och reaskylt */
+  .skylt { width: 50mm; flex-shrink: 0; border: 2px solid #5a3e1b; border-radius: 2mm; padding: 2mm 3mm; background: #fbf6ee; }
+  .skylt-rubrik { font-weight: 900; font-size: 12pt; text-align: center; color: #5a3e1b; margin-bottom: 1mm; letter-spacing: 0.5px; }
+  .skylt table, .rea table { width: 100%; border-collapse: collapse; font-size: 10pt; }
+  .skylt td, .rea td { padding: 0.4mm 0; }
+  .skylt td.pris { text-align: right; font-weight: 700; white-space: nowrap; padding-left: 2mm; }
+  .skylt-fot { font-size: 8pt; color: #555; text-align: center; margin-top: 1mm; }
+  .kvitton { display: flex; gap: 5mm; margin: 1.5mm 0 2mm 7mm; }
+  .kvitto { width: 50mm; font-family: "Courier New", monospace; font-size: 8pt; line-height: 1.35; background: #f6f6f2; border: 1px solid #bbb; padding: 2mm 2.5mm; }
+  .kvitto .k-rubrik { text-align: center; font-weight: 700; }
+  .kvitto .k-namn { text-align: center; color: #555; margin-bottom: 1mm; }
+  .kvitto table { width: 100%; border-collapse: collapse; }
+  .kvitto td { padding: 0; }
+  .kvitto td:last-child { text-align: right; white-space: nowrap; }
+  .kvitto tr.summa td { border-top: 1px dashed #333; font-weight: 700; padding-top: 0.6mm; }
+  .kvitto .blott { filter: blur(1.7px); color: #5b6b7b; }
+  .rea { width: 50mm; flex-shrink: 0; background: #ffd84a; border: 2px solid #161616; border-radius: 2mm; padding: 2mm 3mm; }
+  .rea-rubrik { font-weight: 900; font-size: 13pt; text-align: center; letter-spacing: 1px; margin-bottom: 1mm; }
+  .rea td.pris { text-align: right; font-weight: 900; white-space: nowrap; padding-left: 2mm; }
+  .rea-fot { font-size: 8.5pt; text-align: center; margin-top: 1.5mm; border-top: 1px solid #161616; padding-top: 1mm; }
+
+  /* Bevisfrågan och kalenderrutan */
+  .uppg.extra .nr, .fuppg.extra .nr { color: #b07d00; }
+  .kalender { border-collapse: collapse; margin: 1.5mm 0 1.5mm 0; font-size: 11pt; }
+  .kalender td { border: 1px solid #555; width: 10mm; height: 8mm; text-align: center; vertical-align: middle; }
+
+  /* Uppgift 9: en lösning och en kommentar i en pratbubbla */
+  .replik { position: relative; border: 1px solid #9fb0c8; border-radius: 3mm; background: #f4f7fb; padding: 2mm 3mm; margin: 1mm 0 2mm 0; font-size: 0.95em; }
+  .replik .katex { white-space: nowrap; }
+  .replik::before { content: ""; position: absolute; left: -2.2mm; top: 4mm; width: 3.4mm; height: 3.4mm; background: #f4f7fb;
+    border-left: 1px solid #9fb0c8; border-bottom: 1px solid #9fb0c8; transform: rotate(45deg); }
+
+  /* Uppgift 2c: en deluppgift över båda kolumnerna */
+  ol.delar.tva > li.hel { column-span: all; margin-top: 1mm; }
+  ol.delar.tva > li.hel .katex { white-space: nowrap; }
+
+  /* Uppgift 7b: tips om den grafiska metoden */
+  ul.tips7 { margin: 0.6mm 0 0 0; padding-left: 5mm; font-size: 0.95em; }
+  ul.tips7 li { margin: 0 0 0.3mm 0; }
+
+  /* Etiketter på frågorna (samma namn i alla övningsprov) */
+  b.etikett { color: #1f4e8c; }
+  p.etikett-f { margin: 0 0 0.6mm 0; color: #1f4e8c; font-weight: 700; }
+
+  /* Balansmetodfrågan: checklista för redovisningen, med rutor att kryssa i */
+  ul.checklista { list-style: none; columns: 2; column-gap: 6mm; margin: 0.5mm 0 2mm 7mm; padding: 1.5mm 3mm; background: #f2f2f2; border-radius: 1.5mm; font-size: 0.92em; }
+  ul.checklista li { position: relative; padding-left: 5.5mm; margin: 0.4mm 0; break-inside: avoid; }
+  ul.checklista li::before { content: ""; position: absolute; left: 0; top: 0.7mm; width: 3mm; height: 3mm; border: 1.1px solid #333; border-radius: 0.4mm; background: #fff; }
+
+  /* Missförståndsfrågan: uttrycket på en egen rad */
+  .uttryck9 .katex-display { margin: 0.5mm 0 2mm 7mm; }
+  .uttryck9 .katex { font-size: 1.15em; }
+
+  /* Kort inledning */
+  .topp.kort { align-items: baseline; margin-bottom: 1mm; }
+  .topp.kort h1 { font-size: 17pt; }
+  .topp.kort h1 .amne { color: #1f4e8c; font-weight: 700; }
+  .info-kort { font-size: 9.2pt; line-height: 1.4; color: #333; margin: 0 0 1mm 0; }
+  .info-kort b { color: #1f4e8c; }
+</style>
+</head>
+<body>
+
+<section class="prov">
+  <div class="topp kort fast"><h1>Övningsprov 2A <span class="amne">· Algebra</span></h1><div class="namn">Namn:<span class="svarslinje" style="min-width:62mm"></span></div></div>
+  <p class="info-kort fast">60 min · Miniräknare tillåten · Skriv lösningarna på eget papper · <b>Maxpoäng</b> 15/14/7 (36 poäng)<br><b>Ungefärliga gränser</b>, poäng totalt: E 9 · D 12 (minst 2 C/A) · C 16 (minst 5 C/A) · B 20 (minst 2 A) · A 24 (minst 3 A). Under 9: prata med Jonsson.</p>
+  <div class="avdelare fast"></div>
+  <div class="uppg fast"><div class="nr">1</div><div class="innehall"><p><b class="etikett">Förenklingsfrågan.</b> Förenkla uttrycken så långt som möjligt. <span class="instr">Visa dina beräkningar tydligt steg för steg.</span></p><ol class="delar tva"><li>\(3z^2+5z-z^2+2z\)</li><li>\(9z-(4z-6)\)</li><li>\(10+(z-1)(z-2)\)</li><li>\(\dfrac{5z+3z}{4z}\)</li></ol></div><div class="poang">(1/1/0)</div></div>
+  <div class="avdelare fast"></div>
+  <div class="uppg fast"><div class="nr">2</div><div class="innehall"><p><b class="etikett">Balansmetodfrågan.</b> Lös ekvationerna med balansmetoden. <span class="instr">Redovisa enligt checklistan.</span></p><ul class="checklista"><li>En ekvation per rad.</li><li>Likhetstecknen under varandra.</li><li>Redovisa att du gör samma sak i båda leden.</li><li>Pröva i den ursprungliga ekvationen: räkna ut VL och HL var för sig.</li></ul><ol class="delar tva"><li>\(13-3(z+1)=z-10\)</li><li>\(\dfrac{x^2}{4}+3=12\)</li><li class="hel">Medelhastigheten är \(v=\dfrac{s}{t}\), där \(s\) är sträckan och \(t\) är tiden. Lös ut \(t\) med balansmetoden, så att du får en formel för tiden. Använd formeln för att beräkna hur lång tid en resa på 150&nbsp;km tar med medelhastigheten 60&nbsp;km/h.</li></ol></div><div class="poang">(4/1/0)</div></div>
+  <div class="avdelare fast"></div>
+  <div class="uppg fast"><div class="nr">3</div><div class="innehall"><p><b class="etikett">Sant-eller-falskt-frågan.</b> <span class="instr">Sant, falskt eller det beror på?</span> Kryssa i det som stämmer: <b>Sant</b> om påståendet alltid stämmer, <b>Falskt</b> om det aldrig stämmer och <b>Det beror på</b> om det stämmer i vissa fall men inte i andra. <span class="instr">För full poäng så måste du ha alla rätt.</span></p><table class="sf"><tr><th></th><th>Påstående</th><th class="ruta">Sant</th><th class="ruta">Det beror på</th><th class="ruta">Falskt</th></tr><tr><td class="bokstav">A</td><td>Om \(x+y=10\) och \(x-y=2\) så är \(x=6\).</td><td class="ruta"></td><td class="ruta"></td><td class="ruta"></td></tr><tr><td class="bokstav">B</td><td>Ekvationen \(3x=0\) saknar lösning.</td><td class="ruta"></td><td class="ruta"></td><td class="ruta"></td></tr><tr><td class="bokstav">C</td><td>\(-x\) är ett negativt tal.</td><td class="ruta"></td><td class="ruta"></td><td class="ruta"></td></tr><tr><td class="bokstav">D</td><td>Uttrycket \(3(x+2)-3x\) har samma värde för alla \(x\).</td><td class="ruta"></td><td class="ruta"></td><td class="ruta"></td></tr><tr><td class="bokstav">E</td><td>För alla \(x\neq 0\) gäller \(\dfrac{6x}{2x}=3x\).</td><td class="ruta"></td><td class="ruta"></td><td class="ruta"></td></tr><tr><td class="bokstav">F</td><td>Om \(x^2=9\) så är \(x=3\).</td><td class="ruta"></td><td class="ruta"></td><td class="ruta"></td></tr><tr><td class="bokstav">G</td><td>Ett pris på \(x\) kr sänks först med 20 % och sedan med 10 %. Det nya priset är \(0{,}72x\) kr.</td><td class="ruta"></td><td class="ruta"></td><td class="ruta"></td></tr></table></div><div class="poang">(1/1/0)</div></div>
+  <div class="avdelare fast"></div>
+  <div class="uppg fast"><div class="nr">4</div><div class="innehall"><p><b class="etikett">Procentfrågan.</b> Priset på en mobiltelefon sänktes först med 200&nbsp;kr och höjdes sedan med 20&nbsp;%. Då kostade mobiltelefonen 4&nbsp;% mer än från början. Vad kostade mobiltelefonen från början?</p><p><span class="instr">För full poäng:</span></p><ul class="krav"><li>Inför ett okänt tal \(x\) och skriv procentförändringarna med förändringsfaktorer.</li><li>Ställ upp en ekvation och lös den med balansmetoden.</li><li>Pröva ditt svar.</li><li>Svara med ord.</li></ul></div><div class="poang">(2/1/0)</div></div>
+  <div class="avdelare fast"></div>
+  <div class="uppg fast"><div class="nr">5</div><div class="innehall"><p><b class="etikett">Talföljdsfrågan.</b> I tabellen finns början på talföljden \((a_n)\) där \(n\) är talets plats.</p><table class="tabell foljd"><tr><th>\(n\)</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>…</td></tr><tr><th>\(a_n\)</th><td>\(9\)</td><td>\(x\)</td><td>\(-1\)</td><td>\(-6\)</td><td>\(-11\)</td><td>\(y\)</td><td>…</td></tr></table><ol class="delar tva"><li>Beskriv hur talföljden förändras. Är den linjär? Motivera.</li><li>Vad är produkten av \(x\) och \(y\)?</li><li>Vilket är \(k\)-värdet, och vad betyder det för talföljden?</li><li>Vilket är \(m\)-värdet? Förklara hur du hittar det.</li><li>Skriv en formel för \(a_n\). Visa med beräkning att formeln stämmer för tre platser i talföljden.</li><li>Vilket tal finns på plats 2&nbsp;000 i talföljden?</li><li>På vilken plats i talföljden finns talet −1&nbsp;986? Kontrollera ditt svar.</li><li>Finns talet −1&nbsp;000 i talföljden? Motivera.</li></ol></div><div class="poang">(2/1/0)</div></div>
+  <div class="avdelare fast"></div>
+  <div class="uppg fast"><div class="nr">6</div><div class="innehall"><p>Här är ett mönster som fortsätter på samma sätt.</p><div style="margin:2mm 0 2mm 7mm"><svg class="figur" viewBox="0 0 77.6 36" width="77.6mm" height="36mm"><defs><marker id="pil-p" viewBox="0 0 6 6" refX="5.6" refY="3" markerUnits="userSpaceOnUse" markerWidth="2.4" markerHeight="2.4" orient="auto-start-reverse"><path d="M0,0 L6,3 L0,6 z" fill="#161616"/></marker></defs><circle cx="4.0" cy="26.0" r="1.1" fill="#161616"/><circle cx="8.4" cy="26.0" r="1.1" fill="#161616"/><text class="hörn" x="6.2" y="33" text-anchor="middle" style="font-weight:400">Figur 1</text><circle cx="22.4" cy="26.0" r="1.1" fill="#161616"/><circle cx="26.8" cy="26.0" r="1.1" fill="#161616"/><circle cx="31.2" cy="26.0" r="1.1" fill="#161616"/><circle cx="35.6" cy="26.0" r="1.1" fill="#161616"/><circle cx="22.4" cy="21.6" r="1.1" fill="#161616"/><circle cx="26.8" cy="21.6" r="1.1" fill="#161616"/><circle cx="31.2" cy="21.6" r="1.1" fill="#161616"/><circle cx="35.6" cy="21.6" r="1.1" fill="#161616"/><circle cx="22.4" cy="17.2" r="1.1" fill="#161616"/><circle cx="26.8" cy="17.2" r="1.1" fill="#161616"/><circle cx="31.2" cy="17.2" r="1.1" fill="#161616"/><circle cx="35.6" cy="17.2" r="1.1" fill="#161616"/><text class="hörn" x="29.0" y="33" text-anchor="middle" style="font-weight:400">Figur 2</text><circle cx="49.6" cy="26.0" r="1.1" fill="#161616"/><circle cx="54.0" cy="26.0" r="1.1" fill="#161616"/><circle cx="58.4" cy="26.0" r="1.1" fill="#161616"/><circle cx="62.8" cy="26.0" r="1.1" fill="#161616"/><circle cx="67.2" cy="26.0" r="1.1" fill="#161616"/><circle cx="71.6" cy="26.0" r="1.1" fill="#161616"/><circle cx="49.6" cy="21.6" r="1.1" fill="#161616"/><circle cx="54.0" cy="21.6" r="1.1" fill="#161616"/><circle cx="58.4" cy="21.6" r="1.1" fill="#161616"/><circle cx="62.8" cy="21.6" r="1.1" fill="#161616"/><circle cx="67.2" cy="21.6" r="1.1" fill="#161616"/><circle cx="71.6" cy="21.6" r="1.1" fill="#161616"/><circle cx="49.6" cy="17.2" r="1.1" fill="#161616"/><circle cx="54.0" cy="17.2" r="1.1" fill="#161616"/><circle cx="58.4" cy="17.2" r="1.1" fill="#161616"/><circle cx="62.8" cy="17.2" r="1.1" fill="#161616"/><circle cx="67.2" cy="17.2" r="1.1" fill="#161616"/><circle cx="71.6" cy="17.2" r="1.1" fill="#161616"/><circle cx="49.6" cy="12.8" r="1.1" fill="#161616"/><circle cx="54.0" cy="12.8" r="1.1" fill="#161616"/><circle cx="58.4" cy="12.8" r="1.1" fill="#161616"/><circle cx="62.8" cy="12.8" r="1.1" fill="#161616"/><circle cx="67.2" cy="12.8" r="1.1" fill="#161616"/><circle cx="71.6" cy="12.8" r="1.1" fill="#161616"/><circle cx="49.6" cy="8.4" r="1.1" fill="#161616"/><circle cx="54.0" cy="8.4" r="1.1" fill="#161616"/><circle cx="58.4" cy="8.4" r="1.1" fill="#161616"/><circle cx="62.8" cy="8.4" r="1.1" fill="#161616"/><circle cx="67.2" cy="8.4" r="1.1" fill="#161616"/><circle cx="71.6" cy="8.4" r="1.1" fill="#161616"/><text class="hörn" x="60.6" y="33" text-anchor="middle" style="font-weight:400">Figur 3</text></svg></div><ol class="delar"><li>Hur många prickar finns i figur 4?</li><li>Hur många prickar finns i figur 7? Finns det något snabbt sätt att räkna ut det på?</li><li>Hur många prickar finns i figur 100?</li><li>Hur många prickar finns i figur \(n\)? Teckna en formel där antalet prickar \(A\) beror på figurens nummer \(n\).</li></ol></div><div class="poang">(1/1/1)</div></div>
+  <div class="avdelare fast"></div>
+  <div class="uppg fast"><div class="nr">7</div><div class="innehall"><div class="rad"><div class="text"><p><b class="etikett">Ekvationssystemfrågan.</b> Här är ett ekvationssystem:</p><div class="system">\(\begin{cases}y-2x=-4 \\ 2y+4x=16\end{cases}\)</div><ol class="delar"><li>Lös uppgiften med <b>ersättningsmetoden</b> och pröva ditt svar.</li><li>Lös samma ekvationssystem med en <b>grafisk metod</b>.<ul class="tips7"><li>Skriv om båda ekvationerna så att \(y\) står själv.</li><li>Hitta \(k\) och \(m\) för båda linjerna.</li><li>Skriv \(k\) i bråkform.</li><li>Rita linjerna i samma koordinatsystem.</li><li>Vilka koordinater har linjernas skärningspunkt?</li></ul></li></ol></div></div></div><div class="poang">(2/1/0)</div></div>
+  <div class="avdelare fast"></div>
+  <div class="uppg fast"><div class="nr">8</div><div class="innehall"><div class="rad"><div class="text"><p><b class="etikett">Vardagsfrågan.</b> Lina handlar nötter i lösvikt. Priserna står på skylten.</p><ol class="delar"><li>Vad kostar 300&nbsp;g cashewnötter och 1,5 kg pistagenötter?</li><li>Lina köper cashewnötter och pistagenötter, sammanlagt 2,5 kg, och betalar 600&nbsp;kr. Hur mycket köper Lina av varje sort? Avrunda till hundradels kilogram.</li></ol><p><span class="instr">För full poäng krävs ett ekvationssystem med två variabler, en tydlig lösning med kontroll och förklaring med egna ord.</span></p></div><div class="skylt"><div class="skylt-rubrik">NÖTTER I LÖSVIKT</div><table><tr><td>Cashewnötter</td><td class="pris">185 kr/kg</td></tr><tr><td>Pistagenötter</td><td class="pris">255 kr/kg</td></tr></table></div></div></div><div class="poang">(0/2/1)</div></div>
+  <div class="avdelare fast"></div>
+  <div class="uppg fast"><div class="nr">9</div><div class="innehall"><p><b class="etikett">Missförståndsfrågan.</b> Fatima och Hugo ska förenkla uttrycket:</p><div class="uttryck9">\[(x-3)^2-(x-1)(x-4)\]</div><div class="tva-rakningar"><div><p class="vem">Fatima skriver:</p><div class="handrakning">\[(x-3)^2-(x-1)(x-4)\]\[x^2-9-(x^2-4x-x-4)\]\[x^2-9-x^2+4x+x+4\]\[5x-5\]</div></div><div><p class="vem">Hugo tittar på lösningen och säger:</p><div class="replik">”Du har glömt mittentermen: \((x-3)^2=x^2-6x+9\). Men \((x-1)(x-4)\) har du räknat rätt, för \((-1)\cdot(-4)\) blir \(-4\).”</div></div></div><ol class="delar"><li>Vilket eller vilka fel har Fatima gjort? Förklara hur du tror att Fatima har tänkt.</li><li>Stämmer det som Hugo säger? Förklara.</li><li>Förenkla uttrycket korrekt. <span class="instr">Visa dina beräkningar tydligt.</span></li></ol></div><div class="poang">(1/1/0)</div></div>
+  <div class="avdelare fast"></div>
+  <div class="uppg fast"><div class="nr">10</div><div class="innehall"><div class="rad"><div class="text"><p><b class="etikett">Figurfrågan.</b> Figuren består av en kvadrat där man klippt bort en mindre kvadrat inuti. Teckna ett uttryck för det färgade områdets omkrets och ett för dess area. Förenkla uttrycken så långt som möjligt.</p><ol class="delar"><li>Omkretsen. Räkna med både den yttre och den inre kanten.</li><li>Arean.</li></ol><p><span class="instr">Visa dina beräkningar tydligt.</span></p></div><svg class="figur" viewBox="0 0 62 60" width="62mm" height="60mm"><defs><marker id="pil-k" viewBox="0 0 6 6" refX="5.6" refY="3" markerUnits="userSpaceOnUse" markerWidth="2.4" markerHeight="2.4" orient="auto-start-reverse"><path d="M0,0 L6,3 L0,6 z" fill="#161616"/></marker></defs><g transform="translate(4,10)"><rect x="0" y="0" width="46" height="46" fill="#9fb7ea" stroke="#3d5a9e" stroke-width="0.4"/><rect x="10" y="10" width="26" height="26" fill="#fff" stroke="#555" stroke-width="0.35"/><line class="pil" x1="0" y1="-4" x2="46" y2="-4" marker-start="url(#pil-k)" marker-end="url(#pil-k)"/><text x="23" y="-6" text-anchor="middle"><tspan class="var">y</tspan> + 2</text><line class="pil" x1="50" y1="0" x2="50" y2="10" marker-start="url(#pil-k)" marker-end="url(#pil-k)"/><text x="52.5" y="6.6" text-anchor="start">3</text></g></svg></div></div><div class="poang">(1/1/1)</div></div>
+  <div class="avdelare fast"></div>
+  <div class="uppg fast"><div class="nr">11</div><div class="innehall"><p><b class="etikett">Proportionsfrågan.</b> På ett sommarläger är förhållandet mellan antalet flickor och antalet pojkar 2&nbsp;:&nbsp;3. Fyra flickor till kommer till lägret, och då blir förhållandet 4&nbsp;:&nbsp;5. Hur många barn är det på lägret nu?</p><p><span class="instr">Förklara kortfattat med ord, ekvationer och beräkningar.</span></p></div><div class="poang">(0/1/1)</div></div>
+  <div class="avdelare fast"></div>
+  <div class="uppg fast"><div class="nr">12</div><div class="innehall"><p><b class="etikett">Utmaningsfrågan.</b> I en linjär talföljd är summan av de fyra första talen 22. Summan av det första och det fjärde talet är 13. Vilket tal finns på plats 100 i talföljden? Motivera ditt svar.</p><p><span class="instr">För full poäng så krävs motivering med ord, nyckelord, formler och beräkningar samt en tydlig strukturerad lösning.</span></p></div><div class="poang">(0/1/2)</div></div>
+  <div class="avdelare fast"></div>
+  <div class="uppg fast extra"><div class="nr">★</div><div class="innehall"><p><b class="etikett">Bevisfrågan.</b> Välj ett heltal, till exempel 7. Räkna ut talet i kvadrat och dra bort produkten av talen före och efter det: \(7^2-6\cdot 8=49-48=1\). Pröva med några andra tal. Vad lägger du märke till? <span class="instr">Bevisa det med algebra.</span></p></div><div class="poang">(0/1/1)</div></div>
+</section>
+
+<section class="facitblad">
+  <div class="facitrubrik"><h2>Facit – Övningsprov 2A</h2><span>Algebra · Maxpoäng 15/14/7</span></div>
+  <p class="facitinfo">Poängen står till höger i formen (E/C/A). Under varje lösning står vad som ger poängen. Använd gränserna på provets första sida för att se ungefär var du ligger.</p>
+  <div class="fuppg"><div class="nr">1</div><div class="innehall"><p class="etikett-f">Förenklingsfrågan</p><p><span class="del">a)</span> \({3z^2+5z-z^2+2z=3z^2-z^2+5z+2z=2z^2+7z}\). <b class="sv">Svar:</b> \(2z^2+7z\)</p><p><span class="del">b)</span> Minustecknet framför parentesen byter tecken på båda termerna: \({9z-(4z-6)=9z-4z+6=5z+6}\). <b class="sv">Svar:</b> \(5z+6\)</p><p><span class="del">c)</span> \({10+(z-1)(z-2)=10+z^2-2z-z+2=z^2-3z+12}\). <b class="sv">Svar:</b> \(z^2-3z+12\)</p><p><span class="del">d)</span> \(\dfrac{5z+3z}{4z}=\dfrac{8z}{4z}=2\). Förenkla täljaren och nämnaren först och förkorta sedan. Bara faktorer kan förkortas, så det går inte att stryka \(5z\) mot något i nämnaren innan termerna är ihoplagda. <b class="sv">Svar:</b> \(2\)</p><div class="bedomning"><b>Bedömning:</b> 1 E-poäng för minst två rätt av a–c: \(2z^2+7z\), \(5z+6\) och \(z^2-3z+12\). 1 C-poäng för d), \(2\), med täljaren och nämnaren förenklade först.</div></div><div class="poang">(1/1/0)</div></div>
+  <div class="fuppg"><div class="nr">2</div><div class="innehall"><p class="etikett-f">Balansmetodfrågan</p><p><span class="del">a)</span></p>\[\begin{aligned}13-3(z+1) &= z-10 \\ 10-3z &= z-10 &&\qquad |\; +3z \\ 10 &= 4z-10 &&\qquad |\; +10 \\ 20 &= 4z &&\qquad |\; /\,4 \\ 5 &= z\end{aligned}\]<p><b class="sv">Svar:</b> \(z=5\)</p><p>Prövning: sätt in \(z=5\) i den ursprungliga ekvationen \(13-3(z+1)=z-10\) och räkna ut varje led för sig:</p>\[\begin{aligned}\text{VL} &= 13-3(5+1)=13-18=-5\\ \text{HL} &= 5-10=-5\end{aligned}\]<p>VL = HL, så \(z=5\) stämmer.</p><p><span class="del">b)</span></p>\[\begin{aligned}\frac{x^2}{4}+3 &= 12 &&\qquad |\; -3 \\ \frac{x^2}{4} &= 9 &&\qquad |\; \cdot 4 \\ x^2 &= 36 &&\qquad |\; \pm\sqrt{\phantom{x}} \\ x &= \pm 6 \end{aligned}\]<p>Både \(x=6\) och \(x=-6\) ger \(x^2=36\), så ekvationen har två lösningar. <b class="sv">Svar:</b> \(x_1=6\), \(x_2=-6\)</p><p>Prövning: sätt in båda lösningarna i den ursprungliga ekvationen \(\dfrac{x^2}{4}+3=12\):</p>\[\begin{aligned}x_1=6:\quad \text{VL} &= \frac{6^2}{4}+3=\frac{36}{4}+3=12=\text{HL} \\ x_2=-6:\quad \text{VL} &= \frac{(-6)^2}{4}+3=\frac{36}{4}+3=12=\text{HL}\end{aligned}\]<p><span class="del">c)</span></p>\[\begin{aligned}v &= \frac{s}{t} &&\qquad |\; \cdot t \\ v\cdot t &= s &&\qquad |\; /\,v \\ t &= \frac{s}{v}\end{aligned}\]<p>Formeln är \(t=\dfrac{s}{v}\). Insatt: \(t=\dfrac{150}{60}=2{,}5\). <b class="sv">Svar:</b> \(t=\dfrac{s}{v}\), och resan tar 2,5&nbsp;h.</p><p>Prövning i den ursprungliga formeln: \(\dfrac{150}{2{,}5}=60\) <span class="ok">✓</span></p><div class="bedomning"><b>Bedömning:</b> 1 E-poäng för a): \(z=5\) med balansmetoden och prövning. 1 E-poäng för b): båda lösningarna, \(x_1=6\) och \(x_2=-6\), med balansmetoden. 1 E-poäng för prövning av båda lösningarna i b). 1 E-poäng för c): 2,5&nbsp;h med prövning. 1 C-poäng för c): formeln \(t=\dfrac{s}{v}\) med balansmetoden.</div></div><div class="poang">(4/1/0)</div></div>
+  <div class="fuppg"><div class="nr">3</div><div class="innehall"><p class="etikett-f">Sant-eller-falskt-frågan</p><p>A <span class="sant">Sant</span> <span class="sftagg">Grund · 5.3</span>: Addera ekvationerna: \(2x=12\), så \(x=6\) och \(y=4\). Kontroll: \(6+4=10\) och \(6-4=2\).</p><p>B <span class="falskt">Falskt</span> <span class="sftagg">Grund · 4.1</span>: \(x=0\) är en lösning: \(3\cdot 0=0\). Att lösningen är 0 betyder inte att lösning saknas.</p><p>C <span class="beror">Det beror på</span> <span class="sftagg">Kärna · 1.2</span>: Det beror på \(x\). Med \(x=5\) är \(-x=-5\) negativt. Med \(x=-5\) är \(-x=5\) positivt. \(-x\) betyder det motsatta talet till \(x\).</p><p>D <span class="sant">Sant</span> <span class="sftagg">Kärna · 2.2</span>: \(3(x+2)-3x=3x+6-3x=6\), så värdet är 6 vilket \(x\) det än är.</p><p>E <span class="falskt">Falskt</span> <span class="sftagg">Kärna · 2.5</span>: \(\dfrac{6x}{2x}=3\): \(x\) förkortas bort. Med \(x=2\): \(\frac{12}{4}=3\), men \(3x=6\).</p><p>F <span class="beror">Det beror på</span> <span class="sftagg">Kärna · 4.4</span>: Det beror på \(x\). \(x^2=9\) har två lösningar, \(x=3\) och \(x=-3\). Med \(x=-3\) stämmer \(x^2=9\), men \(x\) är inte 3.</p><p>G <span class="sant">Sant</span> <span class="sftagg">Fördjupning ★ · 1.3, 4.6</span>: Den andra sänkningen räknas på det redan sänkta priset, så förändringsfaktorerna multipliceras: \(0{,}8\cdot 0{,}9x=0{,}72x\). Med \(x=100\): 80 kr och sedan 72 kr.</p><div class="bedomning"><b>Bedömning:</b> 1 E-poäng för minst 5 rätt, 1 C-poäng för alla rätt. Svaren: 3 sant, 2 det beror på och 2 falskt. Nivå och mål står efter svaret, och ★ betyder särskilt klurig.</div></div><div class="poang">(1/1/0)</div></div>
+  <div class="fuppg"><div class="nr">4</div><div class="innehall"><p class="etikett-f">Procentfrågan</p><p>Kalla priset från början \(x\) kr. Efter sänkningen med 200&nbsp;kr: \(x-200\). Höjningen med 20&nbsp;% ger förändringsfaktorn 1,2, och den gäller det nya priset: \(1{,}2(x-200)\). 4&nbsp;% mer än från början ger förändringsfaktorn 1,04: \(1{,}04x\).</p>\[\begin{aligned}1{,}2(x-200) &= 1{,}04x &&\qquad \text{(multiplicera in)} \\ 1{,}2x-240 &= 1{,}04x &&\qquad |\; -1{,}04x \\ 0{,}16x-240 &= 0 &&\qquad |\; +240 \\ 0{,}16x &= 240 &&\qquad |\; /\,0{,}16 \\ x &= 1\,500\end{aligned}\]<p>Prövning: \({1\,500-200=1\,300}\) och \({1{,}2\cdot 1\,300=1\,560}\), och \({1{,}04\cdot 1\,500=1\,560}\). <b class="sv">Svar:</b> Mobiltelefonen kostade 1&nbsp;500&nbsp;kr från början.</p><div class="bedomning"><b>Bedömning:</b> 1 E-poäng för en ekvation som beskriver priserna, \(1{,}2(x-200)=1{,}04x\), med förändringsfaktorer. 1 E-poäng för \(x=1\,500\) med balansmetoden, med parentesen multiplicerad och \(x\)-termerna samlade på ena sidan. 1 C-poäng för prövningen och svar med ord.</div></div><div class="poang">(2/1/0)</div></div>
+  <div class="fuppg"><div class="nr">5</div><div class="innehall"><p class="etikett-f">Talföljdsfrågan</p><p><span class="del">a)</span> Talföljden börjar på \(9\) och minskar med 5 för varje steg: \({a_{n+1}=a_n-5}\). Skillnaden är densamma överallt: \(-11-(-6)=-5\) och över två steg \(-1-9=-10\), alltså \(-5\) per steg. Konstant differens, alltså linjär.</p><p><span class="del">b)</span> \(x=4\) och \(y=-16\). Kontroll: raden blir \(9, 4, -1, -6, -11, -16\), med samma skillnad \(-5\) mellan alla tal. \(x\cdot y=4\cdot (-16)=-64\). <b class="sv">Svar:</b> \(-64\)</p><p><span class="del">c)</span> \(k=-5\): talföljden minskar med 5 för varje plats, så \(k\) är negativt.</p><p><span class="del">d)</span> \(m\) är talet på plats 0, ett steg bakåt från plats 1: \(m=a_1-k=9-(-5)=14\). Kontroll: \(m+k=14-5=9=a_1\).</p><p><span class="del">e)</span> \(a_n=-5n+14\). Tre platser: \(a_2=-5\cdot 2+14=4=x\), \(a_4=-5\cdot 4+14=-6\), \(a_6=-5\cdot 6+14=-16=y\), som i tabellen. Välj gärna en plats som inte användes när \(m\) räknades ut.</p><p><span class="del">f)</span> \(a_{2\,000}=-5\cdot 2\,000+14=-10\,000+14=-9\,986\). <b class="sv">Svar:</b> −9&nbsp;986</p><p><span class="del">g)</span> \(-5n+14=-1\,986\) ger \(-5n=-2\,000\) och \(n=400\). Kontroll: \(-5\cdot 400+14=-1\,986\). <b class="sv">Svar:</b> plats 400</p><p><span class="del">h)</span> \(-5n+14=-1\,000\) ger \(-5n=-1\,014\) och \(n=202{,}8\). En plats måste vara ett positivt heltal, så <b class="sv">nej</b>, talet −1&nbsp;000 finns inte i talföljden.</p><div class="bedomning"><b>Bedömning:</b> 1 E-poäng för a–e: linjär med motivering, produkten av \(x\) och \(y\), formeln \(a_n=-5n+14\) och beräkningen för tre platser. 1 E-poäng för f och g: −9&nbsp;986 och plats 400. 1 C-poäng för h: att \(n\) inte blir ett heltal, så att talet inte finns i talföljden.</div></div><div class="poang">(2/1/0)</div></div>
+  <div class="fuppg"><div class="nr">6</div><div class="innehall"><p>Figur \(n\) har \(2n-1\) rader med \(2n\) prickar i varje: figur 1 har 1 rad med 2, figur 2 har 3 rader med 4 och figur 3 har 5 rader med 6.</p><p><span class="del">a)</span> \(7\cdot 8=56\). <b class="sv">Svar:</b> 56 prickar</p><p><span class="del">b)</span> \(13\cdot 14=182\). Det snabba sättet är antalet rader gånger antalet prickar i varje rad. <b class="sv">Svar:</b> 182 prickar</p><p><span class="del">c)</span> \(199\cdot 200=39\,800\). <b class="sv">Svar:</b> 39&nbsp;800 prickar</p><p><span class="del">d)</span> \(A=(2n-1)\cdot 2n=4n^2-2n\). Kontroll: \(n=3\) ger \(36-6=30\). <b class="sv">Svar:</b> \(A=4n^2-2n\)</p><div class="bedomning"><b>Bedömning:</b> 1 E-poäng för a, 56 prickar. 1 C-poäng för b och c, 182 och 39&nbsp;800, med ett snabbt sätt (rader gånger prickar i varje rad). 1 A-poäng för \(A=2n(2n-1)=4n^2-2n\) med förklaring.</div></div><div class="poang">(1/1/1)</div></div>
+  <div class="fuppg"><div class="nr">7</div><div class="innehall"><p class="etikett-f">Ekvationssystemfrågan</p><div class="rad"><div class="text"><p><span class="del">a)</span> Den första ekvationen ger \(y=2x-4\) (lägg till \(2x\) på båda sidor). Sätt in den i den andra:</p>\[\begin{aligned}2(2x-4)+4x &= 16 \\ 4x-8+4x &= 16 \\ 8x-8 &= 16 &&\qquad |\; +8 \\ 8x &= 24 &&\qquad |\; /\,8 \\ x &= 3\end{aligned}\]<p>\(y=2\cdot 3-4=2\). Prövning: \({2-2\cdot 3=2-6=-4}\) och \({2\cdot 2+4\cdot 3=4+12=16}\). <b class="sv">Svar:</b> \(x=3\), \(y=2\)</p><p><span class="del">b)</span> Skriv ekvationerna på formen \(y=kx+m\): \(y-2x=-4\) ger \(y=2x-4\) (\(k=\tfrac{2}{1}\), \(m=-4\)), och \(2y+4x=16\) ger \(2y=-4x+16\) och \(y=-2x+8\) (\(k=\tfrac{-2}{1}\), \(m=8\)). Rita linjerna i samma koordinatsystem, med \(k=\tfrac{\text{upp}}{\text{höger}}\). De skär varandra i \((3,2)\), som är lösningen.</p></div><svg class="koord" id="f7"></svg></div><div class="bedomning"><b>Bedömning:</b> 1 E-poäng för \(x=3\), \(y=2\) med ersättningsmetoden. 1 E-poäng för prövningen i båda ekvationerna. 1 C-poäng för den grafiska lösningen: båda linjerna ritade och skärningspunkten \((3,2)\) avläst.</div></div><div class="poang">(2/1/0)</div></div>
+  <div class="fuppg"><div class="nr">8</div><div class="innehall"><p class="etikett-f">Vardagsfrågan</p><p><span class="del">a)</span> 300&nbsp;g \(=0{,}3\) kg. \(0{,}3\cdot 185+1{,}5\cdot 255=55{,}5+382{,}5=438\). <b class="sv">Svar:</b> 438 kr</p><p><span class="del">b)</span> Kalla mängden cashewnötter \(c\) kg och mängden pistagenötter \(p\) kg. Vikten och kostnaden ger:</p>\[\begin{cases} c+p=2{,}5 \\ 185c+255p=600 \end{cases}\]<p>Den första ekvationen ger \(c=2{,}5-p\). Sätt in den i den andra:</p>\[\begin{aligned}185(2{,}5-p)+255p &= 600 \\ 462{,}5+70p &= 600 &&\qquad |\; -462{,}5 \\ 70p &= 137{,}5 &&\qquad |\; /\,70 \\ p &= \tfrac{137{,}5}{70}\approx 1{,}964\end{aligned}\]<p>Cashewnötter: \(c=2{,}5-p\approx 0{,}536\). Räkna med det oavrundade \(p\) och avrunda först i svaret. Kontroll med de avrundade svaren: \(0{,}54+1{,}96=2{,}5\) kg och \(0{,}54\cdot 185+1{,}96\cdot 255=99{,}9+499{,}8=599{,}7\approx 600\) kr. Det blir inte exakt 600&nbsp;kr, eftersom svaren är avrundade. <b class="sv">Svar:</b> ungefär 0,54 kg cashewnötter och 1,96 kg pistagenötter</p><div class="bedomning"><b>Bedömning:</b> 1 C-poäng för a), 438 kr, med gram omräknat till kilogram. 1 C-poäng för ekvationssystemet \(c+p=2{,}5\), \(185c+255p=600\). 1 A-poäng för ungefär 0,54 kg och 1,96 kg, rätt avrundade, med kontroll och en förklaring med egna ord.</div></div><div class="poang">(0/2/1)</div></div>
+  <div class="fuppg"><div class="nr">9</div><div class="innehall"><p class="etikett-f">Missförståndsfrågan</p><p><span class="del">a)</span> Fatima har gjort två fel. Hen har kvadrerat varje term för sig, som om \((x-3)^2=x^2-3^2\). Och hen har räknat \((-1)\cdot(-4)=-4\), men minus gånger minus blir plus. Minustecknet framför produkten är rätt hanterat: produkten står inom parentes, och alla tecken i den byts.</p><p><span class="del">b)</span> Att mittentermen saknas stämmer: \((x-3)^2=(x-3)(x-3)=x^2-3x-3x+9=x^2-6x+9\). Att \((-1)\cdot(-4)\) blir \(-4\) stämmer inte. Minus gånger minus blir plus: \((-1)\cdot(-4)=+4\), så \((x-1)(x-4)=x^2-4x-x+4\).</p><p><span class="del">c)</span> \((x-3)^2-(x-1)(x-4)=x^2-3x-3x+9-(x^2-4x-x+4)\) \({}=x^2-3x-3x+9-x^2+4x+x-4\) \({}=-x+5\). Kontroll med \(x=1\): uttrycket och svaret ger båda \(4\). <b class="sv">Svar:</b> \(-x+5\)</p><div class="bedomning"><b>Bedömning:</b> 1 E-poäng för a): Fatimas fel förklarade. 1 C-poäng för b) och c): vad som stämmer och inte stämmer i Hugos kommentar, med förklaring, och \(-x+5\).</div></div><div class="poang">(1/1/0)</div></div>
+  <div class="fuppg"><div class="nr">10</div><div class="innehall"><p class="etikett-f">Figurfrågan</p><p><span class="del">a)</span> Den yttre kanten: \(4(y+2)=4y+8\). Den inre kvadratens sida är \(y-4\) (se b), så den inre kanten: \(4(y-4)=4y-16\). Tillsammans: \(4y+8+4y-16=8y-8\). <b class="sv">Svar:</b> \(8y-8\)</p><p><span class="del">b)</span> Den inre kvadratens sida är \((y+2)-2\cdot 3=y-4\).</p><p>Arean: \((y+2)^2-(y-4)^2=y^2+4y+4-(y^2-8y+16)=y^2+4y+4-y^2+8y-16=12y-12\). <b class="sv">Svar:</b> \(12y-12\)</p><p>Kontroll med \(y=10\): \(12^2-6^2=144-36=108\) och \(12\cdot 10-12=108\).</p><div class="bedomning"><b>Bedömning:</b> 1 E-poäng för a), \(8y-8\). 1 C-poäng för den inre kvadratens sida \(y-4\) och ett uttryck för arean, \((y+2)^2-(y-4)^2\). 1 A-poäng för \(12y-12\) med tydliga steg.</div></div><div class="poang">(1/1/1)</div></div>
+  <div class="fuppg"><div class="nr">11</div><div class="innehall"><p class="etikett-f">Proportionsfrågan</p><p>Kalla antalet flickor \(2x\) och antalet pojkar \(3x\) (förhållandet 2&nbsp;:&nbsp;3). Med fyra flickor till är det \(2x+4\) flickor, och förhållandet blir 4&nbsp;:&nbsp;5:</p>\[\frac{2x+4}{3x}=\frac{4}{5}\]<p>Multiplicera båda leden med \(5\) och med \(3x\):</p>\[\begin{aligned}5(2x+4) &= 4\cdot 3x \\ 10x+20 &= 12x &&\qquad |\; -10x \\ 20 &= 2x &&\qquad |\; /\,2 \\ 10 &= x\end{aligned}\]<p>Flickor: \({2\cdot 10+4=24}\). Pojkar: \({3\cdot 10=30}\). Kontroll: före \(20:30=2:3\) och efter \(24:30=4:5\). <b class="sv">Svar:</b> 54 barn</p><div class="bedomning"><b>Bedömning:</b> 1 C-poäng för antalen uttryckta med proportionen, \(2x\) och \(3x\), och en ekvation som \(\frac{2x+4}{3x}=\frac{4}{5}\) eller \(5(2x+4)=4\cdot 3x\). 1 A-poäng för 54 barn med kontroll och förklaring.</div></div><div class="poang">(0/1/1)</div></div>
+  <div class="fuppg"><div class="nr">12</div><div class="innehall"><p class="etikett-f">Utmaningsfrågan</p><p>Kalla det första talet \(a_1\) och differensen \(d\). De fyra första talen är \(a_1\), \(a_1+d\), \(a_1+2d\) och \(a_1+3d\).</p><p>Summan av de fyra första: \(4a_1+6d=22\), alltså \(2a_1+3d=11\). Det första och det fjärde: \(a_1+(a_1+3d)=13\), alltså \(2a_1+3d=13\).</p><p>Samma vänsterled, \(2a_1+3d\), kan inte vara både 11 och 13. Villkoren motsäger varandra, så det finns ingen sådan talföljd. Ritade som linjer med \(a_1\) och \(d\) på axlarna är villkoren två parallella linjer som aldrig skär varandra.</p><p>Förklaring utan ekvationer: i en linjär talföljd är \(a_1+a_4=a_2+a_3\), eftersom \(a_2\) är \(d\) större än \(a_1\) och \(a_3\) är \(d\) mindre än \(a_4\). Summan av de fyra första måste då vara \(2\cdot 13=26\), inte 22. <b class="sv">Svar:</b> Det finns ingen sådan talföljd, så frågan går inte att besvara.</p><div class="bedomning"><b>Bedömning:</b> 1 C-poäng för villkoren \(4a_1+6d=22\) och \(2a_1+3d=13\) (eller att \(a_1+a_4=a_2+a_3\)). 1 A-poäng för att visa att villkoren motsäger varandra. 1 A-poäng för slutsatsen att talföljden inte finns, med motivering.</div></div><div class="poang">(0/1/2)</div></div>
+  <div class="fuppg extra"><div class="nr">★</div><div class="innehall"><p class="etikett-f">Bevisfrågan</p><p>Svaret blir alltid 1.</p><p>Kalla talet \(n\). Talen före och efter är \(n-1\) och \(n+1\). Sätt produkten inom parentes, eftersom hela produkten ska dras bort:</p>\[n^2-(n-1)(n+1)=n^2-(n^2+n-n-1)=n^2-n^2+1=1\]<p>\(n^2\) tar ut varandra, och kvar blir 1 för alla tal.</p><div class="bedomning"><b>Bedömning:</b> 1 C-poäng för att upptäcka sambandet och beskriva det med egna ord och exempel. 1 A-poäng för ett bevis med variabler som visar att det gäller för alla tal. Exemplen visar bara att det stämmer för de talen.</div></div><div class="poang">(0/1/1)</div></div>
+</section>
+
+<script>
+// Matematiken: KaTeX ritar allt mellan \( \) och \[ \] (vänsterställt), innan sidnumren och kontrollen av fulla sidor.
+renderMathInElement(document.body, { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }],
+  fleqn: true, throwOnError: false });
+
+const NS = 'http://www.w3.org/2000/svg';
+const RUTA = 5;  // rutans sida i mm, samma i alla rutnät: koordinatsystem, tomma rutnät och rutat papper
+const tal = v => String(Math.round(v * 1e6) / 1e6).replace('.', ',').replace('-', '−');
+let klippNr = 0;
+
+// Ett koordinatsystem med rutor om RUTA mm. x och y är axlarnas gränser, dx och dy vad en ruta är värd (standard 1)
+// och steg (eller stegx och stegy) hur ofta det står ett tal. linjer är y = kx + m (streckad, text vid en
+// punkt), kurvor är { f } med f en funktion av x, punkter är { x, y, namn, dx, dy, ankare } och ratvinkel en rät
+// vinkel i punkten vid med riktningarna u och v (i rutor).
+function koord(id, o) {
+  const svg = document.getElementById(id);
+  const [x0, x1] = o.x, [y0, y1] = o.y, dx = o.dx || 1, dy = o.dy || 1, r = RUTA;
+  const sx = o.stegx || o.steg || dx, sy = o.stegy || o.steg || dy;
+  const nx = Math.round((x1 - x0) / dx), ny = Math.round((y1 - y0) / dy);
+  const L = 4, R = 6, T = 6, B = 4.5;
+  const W = nx * r + L + R, H = ny * r + T + B;
+  const X = x => L + (x - x0) / dx * r, Y = y => T + (y1 - y) / dy * r;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('width', `${W}mm`);
+  svg.setAttribute('height', `${H}mm`);
+  const add = (tag, attrs, text, parent = svg) => {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    if (text != null) e.textContent = text;
+    parent.appendChild(e);
+    return e;
+  };
+  const jamn = (v, s) => Math.abs(v / s - Math.round(v / s)) < 1e-6;
+  const klipp = 'klipp' + ++klippNr;
+  add('rect', { x: X(x0), y: Y(y1), width: nx * r, height: ny * r }, null, add('clipPath', { id: klipp }));
+  for (let i = 0; i <= nx; i++) add('line', { class: 'ruta', x1: X(x0 + i * dx), y1: Y(y0), x2: X(x0 + i * dx), y2: Y(y1) });
+  for (let j = 0; j <= ny; j++) add('line', { class: 'ruta', x1: X(x0), y1: Y(y0 + j * dy), x2: X(x1), y2: Y(y0 + j * dy) });
+  add('line', { class: 'axel', x1: X(x0), y1: Y(0), x2: X(x1) + 3, y2: Y(0) });
+  add('path', { class: 'pil', d: `M${X(x1) + 4.4},${Y(0)} l-2.2,-1 v2 z` });
+  add('text', { class: 'namn', x: X(x1) + 3.4, y: Y(0) - 1.8 }, 'x');
+  add('line', { class: 'axel', x1: X(0), y1: Y(y0), x2: X(0), y2: Y(y1) - 3 });
+  add('path', { class: 'pil', d: `M${X(0)},${Y(y1) - 4.4} l-1,2.2 h2 z` });
+  add('text', { class: 'namn', x: X(0) + 1.8, y: Y(y1) - 3 }, 'y');
+  for (let i = 0; i <= nx; i++) {
+    const v = x0 + i * dx;
+    if (Math.abs(v) < 1e-9 || !jamn(v, sx)) continue;
+    add('line', { class: 'streck', x1: X(v), y1: Y(0) - 0.7, x2: X(v), y2: Y(0) + 0.7 });
+    add('text', { x: X(v), y: Y(0) + 3.5, 'text-anchor': 'middle' }, tal(v));
+  }
+  for (let j = 0; j <= ny; j++) {
+    const v = y0 + j * dy;
+    if (Math.abs(v) < 1e-9 || !jamn(v, sy)) continue;
+    add('line', { class: 'streck', x1: X(0) - 0.7, y1: Y(v), x2: X(0) + 0.7, y2: Y(v) });
+    add('text', { x: X(0) - 1.2, y: Y(v) + 0.95, 'text-anchor': 'end' }, tal(v));
+  }
+  add('text', { x: X(0) - 1.2, y: Y(0) + 3.5, 'text-anchor': 'end' }, '0');
+  const graf = (d, streckad) => add('path', { class: 'graf' + (streckad ? ' streckad' : ''), d, 'clip-path': `url(#${klipp})` });
+  const etikett = g => { if (g.text) add('text', { class: 'etikett', x: X(g.vid[0]), y: Y(g.vid[1]), 'text-anchor': g.ankare || 'start' }, g.text); };
+  for (const l of o.linjer || []) {
+    graf(`M${X(x0)},${Y(l.k * x0 + l.m)} L${X(x1)},${Y(l.k * x1 + l.m)}`, l.streckad);
+    etikett(l);
+  }
+  for (const c of o.kurvor || []) {
+    const n = 300, pts = [];
+    for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n; pts.push(`${X(x).toFixed(2)},${Y(c.f(x)).toFixed(2)}`); }
+    graf('M' + pts.join(' L'), c.streckad);
+    etikett(c);
+  }
+  if (o.ratvinkel) {
+    const { vid: [qx, qy], u, v } = o.ratvinkel, s = 2.2;
+    const dir = ([a, b]) => { const n = Math.hypot(a, b); return [a / n * s, -b / n * s]; };
+    const [ux, uy] = dir(u), [vx, vy] = dir(v), px = X(qx), py = Y(qy);
+    add('path', { class: 'ratvinkel', d: `M${px + ux},${py + uy} l${vx},${vy} l${-ux},${-uy}` });
+  }
+  for (const p of o.punkter || []) {
+    add('circle', { class: 'punkt', cx: X(p.x), cy: Y(p.y), r: 0.85 });
+    if (p.namn) add('text', { class: 'etikett', x: X(p.x) + (p.dx ?? 1.4), y: Y(p.y) + (p.dy ?? -1.4), 'text-anchor': p.ankare || 'start' }, p.namn);
+  }
+}
+
+koord('f7', { x: [-1, 6], y: [-5, 9], linjer: [
+  { k: 2, m: -4, text: 'y = 2x − 4', vid: [1.3, -4.4] },
+  { k: -2, m: 8, streckad: true, text: 'y = −2x + 8', vid: [0.3, 8.4] },
+], punkter: [{ x: 3, y: 2, namn: '(3, 2)', dx: 1.6, dy: 1.2 }] });
+
+// Sidnumren och kontrollen av fulla sidor när KaTeX typsnitt har laddats, eftersom de ändrar höjden.
+document.fonts.ready.then(() => {
+// Sidnummer, och en röd ram på skärmen runt en sida där innehållet inte ryms.
+const sidor = document.querySelectorAll('.page');
+sidor.forEach((sida, i) => {
+  const nr = sida.querySelector('.sidnr');
+  if (nr) nr.textContent = `Sida ${i + 1} av ${sidor.length}`;
+  if (sida.scrollHeight > sida.clientHeight + 1) sida.classList.add('for-full');
+});
+});
+</script>
+</body>
+</html>

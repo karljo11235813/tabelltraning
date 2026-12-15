@@ -439,6 +439,8 @@ function applyLanguage() {
   document.getElementById('landingTalTicketDesc').textContent = s.landingTalTicketDesc;
   document.getElementById('landingAlgebraTicketTitle').textContent = s.landingAlgebraTicketTitle;
   document.getElementById('landingAlgebraTicketDesc').textContent = s.landingAlgebraTicketDesc;
+  document.getElementById('landingStudyAlgebraTitle').textContent = s.landingStudyAlgebraTitle;
+  document.getElementById('landingStudyAlgebraDesc').textContent = s.landingStudyAlgebraDesc;
   document.getElementById('landingBraktrappanTitle').textContent = s.landingBraktrappanTitle;
   document.getElementById('landingBraktrappanDesc').textContent = s.landingBraktrappanDesc;
 

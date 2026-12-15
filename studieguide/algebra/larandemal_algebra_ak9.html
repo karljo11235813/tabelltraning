@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lärandemål i algebra åk 9</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<style>
+  @page { size: A4; margin: 13mm 15mm; }
+  * { box-sizing: border-box; }
+  html { background: #e9e9ec; }
+  body { margin: 0; background: #e9e9ec; color: #161616; font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; font-size: 10.3pt; line-height: 1.4; }
+  main { width: 180mm; margin: 10mm auto; background: #fff; box-shadow: 0 0 0 12mm #fff, 0 2px 14mm rgba(0,0,0,.18); }
+  @media print { html, body { background: #fff; } main { margin: 0; box-shadow: none; } }
+  .katex { font-size: 1.05em; }
+  h1 { font-size: 22pt; margin: 0; line-height: 1.15; }
+  .underrubrik { color: #1f4e8c; font-weight: 700; font-size: 12pt; margin: 1mm 0 4mm 0; }
+  h2 { font-size: 13pt; color: #1f4e8c; border-bottom: 2px solid #1f4e8c; padding-bottom: 1mm; margin: 6mm 0 2.5mm 0; break-after: avoid; }
+  h2 .omr { display: inline-block; min-width: 7mm; }
+  h3 { font-size: 10.8pt; margin: 3mm 0 1.5mm 0; break-after: avoid; }
+  p { margin: 0 0 2mm 0; }
+  ul { margin: 0 0 2mm 0; padding-left: 5.5mm; }
+  li { margin-bottom: 0.8mm; }
+  .ingress { background: #eef3fa; border-left: 4px solid #1f4e8c; padding: 2.5mm 4mm; margin: 0 0 3mm 0; }
+  .tva { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .ruta { border: 1px solid #c9d3e2; border-radius: 1.5mm; padding: 2.5mm 3.5mm; margin: 0 0 3mm 0; break-inside: avoid; }
+  .ruta h3 { margin-top: 0; }
+  .ny-sida { break-before: page; }
+  .liten { font-size: 9pt; color: #444; }
+
+  /* Nivåer och Bloom: texten bär betydelsen, färgen är ett stöd */
+  .niva { display: inline-block; font-size: 8.3pt; font-weight: 700; border-radius: 1mm; padding: 0.2mm 1.4mm; white-space: nowrap; border: 1px solid; }
+  .niva.g { color: #2d6a2d; border-color: #9cc79c; background: #eef7ee; }
+  .niva.k { color: #1f4e8c; border-color: #9db4d6; background: #eef3fa; }
+  .niva.f { color: #8a4b00; border-color: #e0b77e; background: #fdf3e4; }
+  .bloom { display: inline-block; font-size: 8.3pt; font-weight: 700; border-radius: 1mm; padding: 0.2mm 1.4mm; white-space: nowrap; color: #fff; }
+  .b1 { background: #9fb3cf; color: #102a4c; } .b2 { background: #7f9cc4; } .b3 { background: #5f84b8; } .b4 { background: #3f6aa6; } .b5 { background: #2a5290; } .b6 { background: #163a72; }
+
+  /* Målen */
+  table.mal { width: 100%; border-collapse: collapse; margin: 0 0 2mm 0; }
+  table.mal th { font-size: 8.5pt; color: #1f4e8c; text-align: left; border-bottom: 1.5px solid #9db4d6; padding: 0 1.5mm 1mm 1.5mm; }
+  table.mal td { border-bottom: 1px solid #dde3ec; padding: 1.8mm 1.5mm; vertical-align: top; }
+  table.mal tr { break-inside: avoid; }
+  table.mal td.id { width: 9mm; font-weight: 700; color: #1f4e8c; }
+  table.mal td.etikett { width: 22mm; }
+  table.mal td.etikett span { display: block; margin-bottom: 1mm; width: fit-content; }
+  table.mal td.skatt { width: 27mm; }
+  .mal-text { margin: 0 0 0.8mm 0; }
+  .ex { font-size: 9.3pt; color: #333; margin: 0; }
+  .ex b { color: #555; font-weight: 700; }
+  .rutor { display: flex; gap: 1.5mm; }
+  .rutor span { display: flex; flex-direction: column; align-items: center; font-size: 6.8pt; color: #555; width: 7.5mm; line-height: 1.1; text-align: center; }
+  .rutor span::before { content: ''; width: 4.2mm; height: 4.2mm; border: 1.2px solid #555; border-radius: 0.6mm; margin-bottom: 0.6mm; }
+
+  table.enkel { width: 100%; border-collapse: collapse; font-size: 9.3pt; line-height: 1.3; margin: 1mm 0 3mm 0; }
+  table.enkel th, table.enkel td { border: 1px solid #b9c4d6; padding: 1.2mm 2mm; text-align: left; vertical-align: top; }
+  table.enkel th { background: #eef3fa; color: #1f4e8c; }
+  table.enkel tr { break-inside: avoid; }
+
+  /* Exempelrutorna */
+  .exempel { background: #f5f8fc; border-left: 3px solid #9db4d6; border-radius: 0 1.2mm 1.2mm 0; padding: 1.2mm 2.8mm 1.4mm 2.8mm; margin-top: 1.2mm; font-size: 9.6pt; }
+  .exempel .rubrik { display: block; font-size: 7.6pt; font-weight: 700; color: #1f4e8c; letter-spacing: 0.4px; text-transform: uppercase; margin-bottom: 0.4mm; }
+  .exempel p { margin: 0.6mm 0; }
+  .exempel .katex-display { margin: 0.8mm 0; }
+  .katex-display.fleqn > .katex { padding-left: 0; }
+  .ex-kolumner { display: flex; gap: 6mm; align-items: center; flex-wrap: wrap; }
+  .ex-kolumner > div { min-width: 0; }
+  .exempel .fel { color: #a33a12; font-weight: 700; font-size: 8.6pt; }
+  .exempel .ratt { color: #2d7a2d; font-weight: 700; font-size: 8.6pt; }
+  .exempel .del { display: block; color: #1f4e8c; font-weight: 700; font-size: 8.6pt; }
+  .exfig { display: block; }
+  table.pilfoljd { border-collapse: collapse; margin: 0.6mm 0; }
+  table.pilfoljd td { padding: 0 0.6mm; text-align: center; font-size: 10pt; min-width: 4mm; }
+  table.pilfoljd td.t { font-weight: 700; min-width: 6mm; }
+  table.pilfoljd td.d { color: #1f4e8c; font-size: 8.4pt; }
+  table.pilfoljd td.d2 { color: #b0412a; font-size: 8.4pt; }
+  .foljd-rubrik { font-size: 8.4pt; font-weight: 700; color: #1f4e8c; }
+  table.stegtabell, table.oversatt { border-collapse: collapse; margin: 0.8mm 0; font-size: 9.4pt; }
+  table.stegtabell th, table.stegtabell td, table.oversatt td { border: 1px solid #b9c4d6; padding: 0.5mm 2.2mm; text-align: center; background: #fff; }
+  table.stegtabell th { background: #eef3fa; color: #1f4e8c; }
+  table.stegtabell tr.gissning td, table.stegtabell tr.gissning th { color: #b0412a; }
+  table.oversatt tr:first-child td { font-style: italic; background: #fff; }
+  ol.steg { margin: 0; padding-left: 5mm; font-size: 9.4pt; }
+  ol.steg li { margin-bottom: 0.3mm; }
+
+  /* Ett mål och dess exempel hålls ihop; exemplet får hela bredden */
+  table.mal tbody.malgrupp { break-inside: avoid; }
+  table.mal tr.malrad td { border-bottom: none; padding-bottom: 0.6mm; }
+  table.mal tr.exrad td { padding-top: 0; padding-bottom: 2.2mm; }
+  .exempel { margin-top: 0; }
+  .ex-kolumner { flex-wrap: nowrap; gap: 8mm; }
+  .ex-kolumner > div { flex: 0 1 auto; }
+
+  /* Områdets rubrik står i första målets block; innehållet flödar mellan sidorna */
+  table.mal tr.omradesrad td { padding: 0; border: none; }
+  table.mal tr.omradesrad h2 { margin-top: 4mm; }
+  table.mal tr.kolumnrad th { font-size: 8.5pt; color: #1f4e8c; text-align: left; border-bottom: 1.5px solid #9db4d6; padding: 0 1.5mm 1mm 1.5mm; }
+
+  /* Tabellerna i exemplen ärver inte målens radlinjer */
+  table.mal table.pilfoljd td { border: none; padding: 0 0.6mm; }
+
+  /* Plats 0 i tipset för linjära talföljder */
+  table.stegtabell td.noll { background: #fdf3e4; color: #8a4b00; font-weight: 700; box-shadow: inset 0 0 0 1.5px #e0b77e; }
+
+  /* Areatanken i 3.4: basen och höjden i samma färg som i figuren */
+  table.stegtabell.area tr.bas th, table.stegtabell.area tr.bas td { color: #1f4e8c; font-weight: 700; }
+  table.stegtabell.area tr.hojd th, table.stegtabell.area tr.hojd td { color: #8a4b00; font-weight: 700; }
+
+  /* Nyckelorden överst, ordnade efter område */
+  .nyckelord { margin-bottom: 3mm; }
+  .nyckel-grid { display: grid; grid-template-columns: 0.85fr 0.85fr 1.3fr 1fr 1fr; gap: 0 4mm; }
+  .nyckel-omr { white-space: nowrap; font-size: 8.3pt; font-weight: 700; color: #1f4e8c; border-bottom: 1px solid #c9d6ea; padding-bottom: 0.6mm; margin-bottom: 1mm; }
+  .nyckel-omr span { display: inline-block; min-width: 3.2mm; }
+  .nyckel-grid ul { list-style: none; margin: 0; padding: 0; font-size: 9.3pt; line-height: 1.38; }
+
+  /* Tabellen över provuppgifterna och målen */
+  table.tackning td, table.tackning th { padding: 0.8mm 2mm; }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Lärandemål i algebra</h1>
+<div class="underrubrik">Årskurs 9 · Styrdokument för kapitlet</div>
+
+<p class="ingress">Dokumentet beskriver vad vi ska lära oss i algebra under åk 9. Målen är indelade i sex områden. Varje mål börjar med ett verb som visar vad du ska kunna <b>göra</b>, och har ett exempel. Nivån visar var målet hör hemma, och Bloomnivån visar vilket slags tänkande det kräver.</p>
+
+<div class="ruta nyckelord">
+  <h3>Nyckelord</h3>
+  <div class="nyckel-grid">
+    <div><div class="nyckel-omr"><span>1</span> Uttryck</div><ul><li>algebraiskt uttryck</li><li>variabel</li><li>term</li><li>koefficient</li><li>konstantterm</li><li>potens</li><li>formel</li></ul></div>
+    <div><div class="nyckel-omr"><span>2</span> Förenkling</div><ul><li>förenkling</li><li>enklaste form</li><li>distributiva lagen</li><li>parentes</li><li>förkorta</li><li>motexempel</li></ul></div>
+    <div><div class="nyckel-omr"><span>3</span> Mönster och talföljder</div><ul><li>mönster</li><li>talföljd</li><li>term till term</li><li>plats till term</li><li>differens</li><li>kvot</li><li>linjär, kvadratisk, exponentiell</li></ul></div>
+    <div><div class="nyckel-omr"><span>4</span> Ekvationer</div><ul><li>ekvation</li><li>obekant tal</li><li>vänsterled och högerled</li><li>balansmetoden</li><li>prövning</li><li>proportion</li><li>andel</li><li>förändringsfaktor</li></ul></div>
+    <div><div class="nyckel-omr"><span>5</span> Ekvationssystem</div><ul><li>ekvationssystem</li><li>grafisk metod</li><li>algebraisk metod</li><li>ersättningsmetoden</li><li>skärningspunkt</li></ul></div>
+  </div>
+</div>
+
+<div class="tva">
+  <div class="ruta">
+    <h3>Tre nivåer</h3>
+    <p><span class="niva g">Grund</span> Förkunskaper från åk 7–8. Det här behöver sitta för att resten ska fungera. Vi repeterar det i början av varje område.</p>
+    <p><span class="niva k">Kärna</span> Det alla ska kunna i åk 9.</p>
+    <p style="margin:0"><span class="niva f">Fördjupning</span> För dig som vill längre: svårare problem, egna resonemang och bevis.</p>
+    <p class="liten" style="margin:2mm 0 0 0">Ungefär hör Grund och Kärna ihop med E-nivån, Kärna med C-nivån och Fördjupning med C- och A-nivån. Betyget sätts efter hur väl du visar kunskaperna, inte efter vilka mål du har bockat av.</p>
+  </div>
+  <div class="ruta">
+    <h3>Blooms nivåer</h3>
+    <p style="margin-bottom:1.2mm"><span class="bloom b2">Förstå</span> förklara, beskriva, tolka, ge exempel</p>
+    <p style="margin-bottom:1.2mm"><span class="bloom b3">Tillämpa</span> beräkna, förenkla, lösa, rita, teckna</p>
+    <p style="margin-bottom:1.2mm"><span class="bloom b4">Analysera</span> undersöka, avgöra, ställa upp, dela upp ett problem</p>
+    <p style="margin-bottom:1.2mm"><span class="bloom b5">Värdera</span> pröva, granska, bedöma, motivera</p>
+    <p style="margin-bottom:0"><span class="bloom b6">Skapa</span> hitta på, konstruera, formulera egna problem</p>
+    <p class="liten" style="margin:2mm 0 0 0">Att minnas regler och begrepp (den lägsta nivån) ingår i alla mål. Nivåerna bygger på varandra: för att analysera måste du kunna tillämpa.</p>
+  </div>
+</div>
+<!-- ================================================================ 1 -->
+<table class="mal">
+  <tbody class="malgrupp"><tr class="omradesrad"><td colspan="4"><h2><span class="omr">1</span> Algebraiska uttryck</h2></td></tr><tr class="kolumnrad"><th></th><th>Jag kan …</th><th>Nivå och Bloom</th><th>Självskattning</th></tr><tr class="malrad"><td class="id">1.1</td><td><p class="mal-text"><b>förklara</b> begreppen variabel, term, koefficient och konstantterm, och skillnaden mellan ett uttryck och en ekvation.</p></td><td class="etikett"><span class="niva g">Grund</span><span class="bloom b2">Förstå</span></td><td class="skatt"><div class="rutor"><span>Inte än</span><span>På väg</span><span>Kan</span></div></td></tr>
+    <tr class="exrad"><td></td><td colspan="3"><div class="exempel"><span class="rubrik">Exempel</span>\[\underbrace{3x}_{\text{variabelterm}}+\underbrace{5}_{\text{konstantterm}}\qquad\text{är ett uttryck}\]\[3x+5=20\qquad\text{är en ekvation: den har ett likhetstecken}\]<p>I termen \(3x\) är 3 koefficienten och \(x\) variabeln.</p></div></td></tr></tbody>
+  <tbody class="malgrupp"><tr class="malrad"><td class="id">1.2</td><td><p class="mal-text"><b>beräkna</b> värdet av ett uttryck när variablerna har givna värden, också bråk, negativa tal och potenser, och <b>jämföra</b> uttryck genom att pröva ett värde.</p></td><td class="etikett"><span class="niva g">Grund</span><span class="bloom b3">Tillämpa</span></td><td class="skatt"><div class="rutor"><span>Inte än</span><span>På väg</span><span>Kan</span></div></td></tr>
+    <tr class="exrad"><td></td><td colspan="3"><div class="exempel"><span class="rubrik">Exempel</span><p>Med \(x=3\) och \(y=-2\):</p>\[\begin{aligned}12-2xy &amp;= 12-2\cdot 3\cdot(-2) \\  &amp;= 12+12 \\  &amp;= 24\end{aligned}\]<p>Är \(n\) negativt, till exempel \(n=-3\), så är \(n^2=9\) positivt men \(2n=-6\) negativt.</p></div></td></tr></tbody>
+  <tbody class="malgrupp"><tr class="malrad"><td class="id">1.3</td><td><p class="mal-text"><b>teckna</b> uttryck och formler som beskriver en situation i text eller en figur, till exempel pris, ålder, procent med förändringsfaktor, area och omkrets.</p></td><td class="etikett"><span class="niva k">Kärna</span><span class="bloom b3">Tillämpa</span></td><td class="skatt"><div class="rutor"><span>Inte än</span><span>På väg</span><span>Kan</span></div></td></tr>
+    <tr class="exrad"><td></td><td colspan="3"><div class="exempel"><span class="rubrik">Exempel</span><p>Ett pris på \(x\) kr sänks med 20 %. 80 % är kvar: \(0{,}8x\)</p><p>Ett pris har ökat med 40 % till \(x\) kr. Före ökningen var det \(\dfrac{x}{1{,}4}\) kr.</p><p>Från 80 kr till 100 kr är den procentuella ökningen \(\dfrac{100-80}{80}=0{,}25=25\) %: ökningen jämförs med det gamla priset.</p><p>Det finns 4 gånger så många elever \(e\) som lärare \(l\): \(e=4l\). Pröva: 2 lärare ger 8 elever.</p><div class="ex-kolumner"><div><svg class="exfig" width="36mm" height="22mm" viewBox="0 0 36 22"><rect x="5" y="2" width="26" height="14" fill="#dbe6f4" stroke="#444" stroke-width="0.35"/><text x="3.5" y="10" text-anchor="end" style="font-family:'Times New Roman',serif;font-style:italic;font-size:3.6px">x</text><text x="18" y="20.5" text-anchor="middle" style="font-family:'Times New Roman',serif;font-style:italic;font-size:3.6px">x + 3</text></svg></div><div>\[\begin{aligned}\text{Area: }&amp;x(x+3)\\ \text{Omkrets: }&amp;2x+2(x+3)=4x+6\end{aligned}\]</div></div></div></td></tr></tbody>
+</table>
+
+<!-- ================================================================ 2 -->
+<table class="mal">
+  <tbody class="malgrupp"><tr class="omradesrad"><td colspan="4"><h2><span class="omr">2</span> Förenkling och distributiva lagen</h2></td></tr><tr class="kolumnrad"><th></th><th>Jag kan …</th><th>Nivå och Bloom</th><th>Självskattning</th></tr><tr class="malrad"><td class="id">2.1</td><td><p class="mal-text"><b>förenkla</b> uttryck genom att samla termer av samma slag och multiplicera termer, och vet att \(x\), \(x^2\), \(x^3\), \(xy\) och \(xy^2\) är olika slags termer.</p></td><td class="etikett"><span class="niva g">Grund</span><span class="bloom b3">Tillämpa</span></td><td class="skatt"><div class="rutor"><span>Inte än</span><span>På väg</span><span>Kan</span></div></td></tr>
+    <tr class="exrad"><td></td><td colspan="3"><div class="exempel"><span class="rubrik">Exempel</span>\[\textcolor{#1f4e8c}{2x}+\textcolor{#b0412a}{3y}\textcolor{#1f4e8c}{-4x}+\textcolor{#2d7a2d}{2xy}=\textcolor{#1f4e8c}{-2x}+\textcolor{#b0412a}{3y}+\textcolor{#2d7a2d}{2xy}\]<p>Samma färg betyder samma slags term. \(x\), \(y\) och \(xy\) är olika slags termer och kan inte läggas ihop.</p><p>Multiplicera termer: \(3x\cdot x=3\cdot x\cdot x=3x^2\). Addera termer: \(3x^2+x^2=4x^2\), inte \(4x^4\), eftersom exponenten inte ändras när man adderar.</p></div></td></tr></tbody>
+  <tbody class="malgrupp"><tr class="malrad"><td class="id">2.2</td><td><p class="mal-text"><b>multiplicera in</b> i en parentes med distributiva lagen, också med negativa tal och potenser, och <b>ta bort</b> en parentes med minustecken framför genom att byta tecken på alla termer inuti.</p></td><td class="etikett"><span class="niva k">Kärna</span><span class="bloom b3">Tillämpa</span></td><td class="skatt"><div class="rutor"><span>Inte än</span><span>På väg</span><span>Kan</span></div></td></tr>
+    <tr class="exrad"><td></td><td colspan="3"><div class="exempel"><span class="rubrik">Exempel</span>\[x(4x+3xy)=x\cdot 4x+x\cdot 3xy=4x^2+3x^2y\]\[\begin{aligned}12+2x-3y-(8-x+4y) &amp;= 12+2x-3y\textcolor{#b0412a}{-8+x-4y} \\  &amp;= 4+3x-7y\end{aligned}\]<p>Minustecknet framför parentesen byter tecken på <b>alla</b> termer inuti.</p></div></td></tr></tbody>
+  <tbody class="malgrupp"><tr class="malrad"><td class="id">2.3</td><td><p class="mal-text"><b>multiplicera</b> två parenteser, också en kvadrat som \((x+3)^2\), och förenkla uttryck med flera produkter, också när det står ett minustecken framför en produkt.</p></td><td class="etikett"><span class="niva k">Kärna</span><span class="bloom b3">Tillämpa</span></td><td class="skatt"><div class="rutor"><span>Inte än</span><span>På väg</span><span>Kan</span></div></td></tr>
+    <tr class="exrad"><td></td><td colspan="3"><div class="exempel"><span class="rubrik">Exempel</span>\[\begin{aligned}2-(x+1)(x-2) &amp;= 2-(x^2-2x+x-2) \\  &amp;= 2-(x^2-x-2) \\  &amp;= 2-x^2+x+2 \\  &amp;= -x^2+x+4\end{aligned}\]<p>En kvadrat är två lika parenteser: \((x+3)^2=(x+3)(x+3)=x^2+6x+9\), inte \(x^2+9\).</p></div></td></tr></tbody>
+  <tbody class="malgrupp"><tr class="malrad"><td class="id">2.4</td><td><p class="mal-text"><b>förklara</b> varför distributiva lagen gäller, med en bild, ord, formler och exempel.</p></td><td class="etikett"><span class="niva k">Kärna</span><span class="bloom b2">Förstå</span></td><td class="skatt"><div class="rutor"><span>Inte än</span><span>På väg</span><span>Kan</span></div></td></tr>
+    <tr class="exrad"><td></td><td colspan="3"><div class="exempel"><span class="rubrik">Exempel</span><div class="ex-kolumner"><div><svg class="exfig" width="52mm" height="24mm" viewBox="0 0 52 24"><rect x="6" y="6" width="22" height="14" fill="#dbe6f4" stroke="#444" stroke-width="0.35"/><rect x="28" y="6" width="16" height="14" fill="#f6dfc8" stroke="#444" stroke-width="0.35"/><text x="4.5" y="14" text-anchor="end" style="font-family:'Times New Roman',serif;font-style:italic;font-size:3.6px">a</text><text x="17" y="4.5" text-anchor="middle" style="font-family:'Times New Roman',serif;font-style:italic;font-size:3.6px">b</text><text x="36" y="4.5" text-anchor="middle" style="font-family:'Times New Roman',serif;font-style:italic;font-size:3.6px">c</text><text x="17" y="14.5" text-anchor="middle" style="font-family:'Times New Roman',serif;font-style:italic;font-size:3.6px">ab</text><text x="36" y="14.5" text-anchor="middle" style="font-family:'Times New Roman',serif;font-style:italic;font-size:3.6px">ac</text></svg></div><div>\[a(b+c)=ab+ac\]<p>Med tal: \(3\cdot(10+4)=30+12=42\)</p></div></div></div></td></tr></tbody>
+  <tbody class="malgrupp"><tr class="malrad"><td class="id">2.5</td><td><p class="mal-text"><b>förenkla</b> ett uttryck i bråkform genom att först förenkla täljaren och nämnaren och sedan förkorta.</p></td><td class="etikett"><span class="niva k">Kärna</span><span class="bloom b3">Tillämpa</span></td><td class="skatt"><div class="rutor"><span>Inte än</span><span>På väg</span><span>Kan</span></div></td></tr>
+    <tr class="exrad"><td></td><td colspan="3"><div class="exempel"><span class="rubrik">Exempel</span>\[\frac{8y-2y}{3y}=\frac{6y}{3y}=2\qquad\qquad \frac{4a+a}{a}=\frac{5a}{a}=5\]<p>Bara faktorer kan förkortas, inte termer: \(\dfrac{x+3}{x}\) går inte att förenkla till 3 eller \(1+3\).</p></div></td></tr></tbody>
+  <tbody class="malgrupp"><tr class="malrad"><td class="id">2.6</td><td><p class="mal-text"><b>avgöra</b> om en likhet gäller för alla \(x\), för något \(x\) eller för inget \(x\), och <b>visa</b> det med en förenkling eller ett motexempel.</p></td><td class="etikett"><span class="niva k">Kärna</span><span class="bloom b5">Värdera</span></td><td class="skatt"><div class="rutor"><span>Inte än</span><span>På väg</span><span>Kan</span></div></td></tr>
+    <tr class="exrad"><td></td><td colspan="3"><div class="exempel"><span class="rubrik">Exempel</span><div class="ex-kolumner" style="align-items: flex-start"><div><p><b>Alla \(x\):</b> \(3(x+2)=3x+6\). Vänsterledet förenklas till högerledet.</p><p><b>Något \(x\):</b> \(3x=x+4\) gäller bara för \(x=2\). Det är en ekvation.</p><p><b>Inget \(x\):</b> \(x+1=x+2\) gäller aldrig.</p></div><div><span class="del">Motexempel</span><p>Gäller \((x+1)^2=x^2+1\) för alla \(x\)? Pröva med \(x=1\).</p>\[(1+1)^2=4\qquad 1^2+1=2\]<p>Ett enda fall där det inte stämmer räcker: likheten är falsk.</p></div></div></div></td></tr></tbody>
+  <tbody class="malgrupp"><tr class="malrad"><td class="id">2.7</td><td><p class="mal-text"><b>ställa upp och förenkla</b> uttryck för area och omkrets i sammansatta figurer, där parenteser ska multipliceras.</p></td><td class="etikett"><span class="niva f">Fördjupning</span><span class="bloom b4">Analysera</span></td><td class="skatt"><div class="rutor"><span>Inte än</span><span>På väg</span><span>Kan</span></div></td></tr>
+    <tr class="exrad"><td></td><td colspan="3"><div class="exempel"><span class="rubrik">Exempel</span><div class="ex-kolumner"><div><svg class="exfig" width="34mm" height="34mm" viewBox="0 0 34 34"><rect x="4" y="6" width="24" height="24" fill="#9fb7ea" stroke="#3d5a9e" stroke-width="0.4"/><rect x="10" y="12" width="12" height="12" fill="#fff" stroke="#555" stroke-width="0.35"/><text x="16" y="4.2" text-anchor="middle" style="font-family:'Times New Roman',serif;font-style:italic;font-size:3.6px">y + 2</text><text x="16" y="19.2" text-anchor="middle" style="font-family:'Times New Roman',serif;font-style:italic;font-size:3.1px">y − 4</text></svg></div><div>\[\begin{aligned}(y+2)^2-(y-4)^2 &amp;= (y^2+4y+4)-(y^2-8y+16) \\  &amp;= y^2+4y+4-y^2+8y-16 \\  &amp;= 12y-12\end{aligned}\]</div></div></div></td></tr></tbody>
+  <tbody class="malgrupp"><tr class="malrad"><td class="id">2.8</td><td><p class="mal-text"><b>granska</b> någon annans förenkling, hitta felet, förklara hur personen har tänkt och visa en korrekt lösning.</p></td><td class="etikett"><span class="niva f">Fördjupning</span><span class="bloom b5">Värdera</span></td><td class="skatt"><div class="rutor"><span>Inte än</span><span>På väg</span><span>Kan</span></div></td></tr>
+    <tr class="exrad"><td></td><td colspan="3"><div class="exempel"><span class="rubrik">Exempel</span><div class="ex-kolumner"><div><span class="fel">✗ Så räknade någon</span>\[x^2+6x+9-x^2\textcolor{#b0412a}{-6x+9}=18\]</div><div><span class="ratt">✓ Rätt</span>\[x^2+6x+9\textcolor{#2d7a2d}{-x^2+6x-9}=12x\]</div></div><p>Felet: minustecknet framför \((x-3)^2=x^2-6x+9\) ska byta tecken på alla tre termerna.</p></div></td></tr></tbody>
+</table>
+
+<!-- ================================================================ 3 -->
+<table class="mal">
+  <tbody class="malgrupp"><tr class="omradesrad"><td colspan="4"><h2><span class="omr">3</span> Mönster och talföljder</h2></td></tr><tr class="kolumnrad"><th></th><th>Jag kan …</th><th>Nivå och Bloom</th><th>Självskattning</th></tr><tr class="malrad"><td class="id">3.1</td><td><p class="mal-text"><b>fortsätta</b> ett mönster eller en talföljd och <b>beskriva</b> den från term till term med ord och tabell.</p></td><td class="etikett"><span class="niva g">Grund</span><span class="bloom b2">Förstå</span></td><td class="skatt"><div class="rutor"><span>Inte än</span><span>På väg</span><span>Kan</span></div></td></tr>
+    <tr class="exrad"><td></td><td colspan="3"><div class="exempel"><span class="rubrik">Exempel</span><table class="pilfoljd"><tr><td class="t">2</td><td></td><td class="t">7</td><td></td><td class="t">12</td><td></td><td class="t">17</td><td></td><td class="t">22</td></tr><tr><td></td><td class="d">+5</td><td></td><td class="d">+5</td><td></td><td class="d">+5</td><td></td><td class="d">+5</td><td></td></tr></table><p>”Ökar med 5 och startar på 2.”</p></div></td></tr></tbody>
+  <tbody class="malgrupp"><tr class="malrad"><td class="id">3.2</td><td><p class="mal-text"><b>ta fram</b> formeln för en linjär talföljd från plats till term, \(a_n=kn+m\), eller för ett linjärt samband i en tabell, \(y=kx+m\), och <b>använda</b> den för att hitta talet på en viss plats eller platsen för ett visst tal.</p></td><td class="etikett"><span class="niva k">Kärna</span><span class="bloom b3">Tillämpa</span></td><td class="skatt"><div class="rutor"><span>Inte än</span><span>På väg</span><span>Kan</span></div></td></tr>
+    <tr class="exrad"><td></td><td colspan="3"><div class="exempel"><span class="rubrik">Exempel</span><div class="ex-kolumner" style="align-items: flex-start"><div><span class="del">Gissa och rätta till</span><table class="stegtabell"><tr><th>\(n\)</th><td>1</td><td>2</td><td>3</td><td>4</td></tr><tr><th>\(a_n\)</th><td>4</td><td>−1</td><td>−6</td><td>−11</td></tr><tr class="gissning"><th>\(-5n\)</th><td>−5</td><td>−10</td><td>−15</td><td>−20</td></tr></table><p>Talföljden minskar med 5, så gissa \(-5n\). Gissningen är 9 för liten varje gång.</p></div><div><span class="del">Tips: talet på plats 0</span><table class="stegtabell"><tr><th>\(n\)</th><td class="noll">0</td><td>1</td><td>2</td><td>3</td><td>4</td></tr><tr><th>\(a_n\)</th><td class="noll">9</td><td>4</td><td>−1</td><td>−6</td><td>−11</td></tr></table><p>Gå ett steg bakåt från plats 1: \(4+5=9\). <b>Talet på plats 0 är \(m\)-värdet</b> och differensen är \(k\)-värdet.</p></div></div>\[a_n=-5n+9\qquad a_{100}=-500+9=-491\qquad {-5n}+9=-91\Rightarrow n=20\]<p>Hoppar \(x\) flera steg i tabellen, dela ökningen i \(y\) med ökningen i \(x\): från \((2,11)\) till \((4,17)\) är \(k=\frac{6}{2}=3\), och \(y=3x+5\).</p></div></td></tr></tbody>
+  <tbody class="malgrupp"><tr class="malrad"><td class="id">3.3</td><td><p class="mal-text"><b>avgöra</b> om en talföljd är linjär, kvadratisk eller exponentiell genom att undersöka differenser, differenser av differenser och kvoter.</p></td><td class="etikett"><span class="niva k">Kärna</span><span class="bloom b4">Analysera</span></td><td class="skatt"><div class="rutor"><span>Inte än</span><span>På väg</span><span>Kan</span></div></td></tr>
+    <tr class="exrad"><td></td><td colspan="3"><div class="exempel"><span class="rubrik">Exempel</span><div class="ex-kolumner"><div><div class="foljd-rubrik">Linjär</div><table class="pilfoljd"><tr><td class="t">2</td><td></td><td class="t">7</td><td></td><td class="t">12</td><td></td><td class="t">17</td></tr><tr><td></td><td class="d">+5</td><td></td><td class="d">+5</td><td></td><td class="d">+5</td><td></td></tr></table></div><div><div class="foljd-rubrik">Kvadratisk</div><table class="pilfoljd"><tr><td class="t">1</td><td></td><td class="t">4</td><td></td><td class="t">9</td><td></td><td class="t">16</td></tr><tr><td></td><td class="d">+3</td><td></td><td class="d">+5</td><td></td><td class="d">+7</td><td></td></tr><tr><td></td><td></td><td class="d2">+2</td><td></td><td class="d2">+2</td><td></td></tr></table></div><div><div class="foljd-rubrik">Exponentiell</div><table class="pilfoljd"><tr><td class="t">1</td><td></td><td class="t">2</td><td></td><td class="t">4</td><td></td><td class="t">8</td></tr><tr><td></td><td class="d">·2</td><td></td><td class="d">·2</td><td></td><td class="d">·2</td><td></td></tr></table></div></div></div></td></tr></tbody>
+  <tbody class="malgrupp"><tr class="malrad"><td class="id">3.4</td><td><p class="mal-text"><b>ta fram</b> formler för kvadratiska och exponentiella talföljder och för mönster i figurer, genom att se hur figuren är uppbyggd, till exempel som en rektangel där antalet är bas · höjd.</p></td><td class="etikett"><span class="niva f">Fördjupning</span><span class="bloom b4">Analysera</span></td><td class="skatt"><div class="rutor"><span>Inte än</span><span>På väg</span><span>Kan</span></div></td></tr>
+    <tr class="exrad"><td></td><td colspan="3"><div class="exempel"><span class="rubrik">Exempel</span><div><div><span class="del">Tänk area: antal = bas · höjd</span><div class="ex-kolumner" style="gap:5mm"><svg class="exfig" width="64.5mm" height="25.0mm" viewBox="0 7.0 47.8 18.5"><rect x="5.6" y="13.6" width="2.8" height="2.8" rx="0.6" fill="#e6eef9" stroke="#a9bfdf" stroke-width="0.25"/><circle cx="7.0" cy="15.0" r="0.85" fill="#161616"/><text x="7.0" y="19.6" text-anchor="middle" style="font-family:'Times New Roman',serif;font-size:3px;font-weight:700" fill="#1f4e8c">1</text><text x="4.7" y="16.0" text-anchor="end" style="font-family:'Times New Roman',serif;font-size:3px;font-weight:700" fill="#8a4b00">1</text><text x="7.0" y="24.4" text-anchor="middle" style="font-family:'Times New Roman',serif;font-size:3px">n = 1</text><rect x="16.0" y="11.0" width="8.0" height="5.4" rx="0.6" fill="#e6eef9" stroke="#a9bfdf" stroke-width="0.25"/><circle cx="17.4" cy="15.0" r="0.85" fill="#161616"/><circle cx="20.0" cy="15.0" r="0.85" fill="#161616"/><circle cx="22.6" cy="15.0" r="0.85" fill="#161616"/><circle cx="17.4" cy="12.4" r="0.85" fill="#161616"/><circle cx="20.0" cy="12.4" r="0.85" fill="#161616"/><circle cx="22.6" cy="12.4" r="0.85" fill="#161616"/><text x="20.0" y="19.6" text-anchor="middle" style="font-family:'Times New Roman',serif;font-size:3px;font-weight:700" fill="#1f4e8c">3</text><text x="15.1" y="14.7" text-anchor="end" style="font-family:'Times New Roman',serif;font-size:3px;font-weight:700" fill="#8a4b00">2</text><text x="20.0" y="24.4" text-anchor="middle" style="font-family:'Times New Roman',serif;font-size:3px">n = 2</text><rect x="31.6" y="8.4" width="13.2" height="8.0" rx="0.6" fill="#e6eef9" stroke="#a9bfdf" stroke-width="0.25"/><circle cx="33.0" cy="15.0" r="0.85" fill="#161616"/><circle cx="35.6" cy="15.0" r="0.85" fill="#161616"/><circle cx="38.2" cy="15.0" r="0.85" fill="#161616"/><circle cx="40.8" cy="15.0" r="0.85" fill="#161616"/><circle cx="43.4" cy="15.0" r="0.85" fill="#161616"/><circle cx="33.0" cy="12.4" r="0.85" fill="#161616"/><circle cx="35.6" cy="12.4" r="0.85" fill="#161616"/><circle cx="38.2" cy="12.4" r="0.85" fill="#161616"/><circle cx="40.8" cy="12.4" r="0.85" fill="#161616"/><circle cx="43.4" cy="12.4" r="0.85" fill="#161616"/><circle cx="33.0" cy="9.8" r="0.85" fill="#161616"/><circle cx="35.6" cy="9.8" r="0.85" fill="#161616"/><circle cx="38.2" cy="9.8" r="0.85" fill="#161616"/><circle cx="40.8" cy="9.8" r="0.85" fill="#161616"/><circle cx="43.4" cy="9.8" r="0.85" fill="#161616"/><text x="38.2" y="19.6" text-anchor="middle" style="font-family:'Times New Roman',serif;font-size:3px;font-weight:700" fill="#1f4e8c">5</text><text x="30.7" y="13.4" text-anchor="end" style="font-family:'Times New Roman',serif;font-size:3px;font-weight:700" fill="#8a4b00">3</text><text x="38.2" y="24.4" text-anchor="middle" style="font-family:'Times New Roman',serif;font-size:3px">n = 3</text></svg><table class="stegtabell area"><tr><th>\(n\)</th><td>1</td><td>2</td><td>3</td><td>\(n\)</td></tr><tr class="bas"><th>bas</th><td>1</td><td>3</td><td>5</td><td>\(2n-1\)</td></tr><tr class="hojd"><th>höjd</th><td>1</td><td>2</td><td>3</td><td>\(n\)</td></tr><tr><th>antal</th><td>1</td><td>6</td><td>15</td><td>\(n(2n-1)\)</td></tr></table></div><p>Varje figur är en rektangel av prickar. Skriv en formel för basen och en för höjden och multiplicera dem:</p>\[\text{antal}=\underbrace{(2n-1)}_{\text{bas}}\cdot\underbrace{n}_{\text{höjd}}=n(2n-1)\]</div><div style="margin-top:3mm"><span class="del">Exponentiell talföljd</span><table class="pilfoljd"><tr><td class="t">3</td><td></td><td class="t">6</td><td></td><td class="t">12</td><td></td><td class="t">24</td></tr><tr><td></td><td class="d">·2</td><td></td><td class="d">·2</td><td></td><td class="d">·2</td><td></td></tr></table>\[a_n=3\cdot 2^{n-1}\]</div></div></div></td></tr></tbody>
+  <tbody class="malgrupp"><tr class="malrad"><td class="id">3.5</td><td><p class="mal-text"><b>lösa problem</b> där en linjär eller exponentiell talföljd bara beskrivs med villkor, till exempel två tal, en summa av tal, ett förhållande mellan två tal eller en term-till-term-formel som \(a_{n+2}=a_{n+1}-a_n\).</p></td><td class="etikett"><span class="niva f">Fördjupning</span><span class="bloom b4">Analysera</span></td><td class="skatt"><div class="rutor"><span>Inte än</span><span>På väg</span><span>Kan</span></div></td></tr>
+    <tr class="exrad"><td></td><td colspan="3"><div class="exempel"><span class="rubrik">Exempel</span>\[\underbrace{a_2}_{3}\;\;a_3\;\;a_4\;\;a_5\;\;\underbrace{a_6}_{31}\qquad\text{4 steg: }4d=31-3=28\Rightarrow d=7\]<p>Första talet: \(a_1=3-7=-4\).</p></div></td></tr></tbody>
+</table>
+
+<!-- ================================================================ 4 -->
+<table class="mal">
+  <tbody class="malgrupp"><tr class="omradesrad"><td colspan="4"><h2><span class="omr">4</span> Ekvationer</h2></td></tr><tr class="kolumnrad"><th></th><th>Jag kan …</th><th>Nivå och Bloom</th><th>Självskattning</th></tr><tr class="malrad"><td class="id">4.1</td><td><p class="mal-text"><b>lösa</b> ekvationer med balansmetoden och visa varje steg tydligt, också när det finns obekanta i båda leden.</p></td><td class="etikett"><span class="niva g">Grund</span><span class="bloom b3">Tillämpa</span></td><td class="skatt"><div class="rutor"><span>Inte än</span><span>På väg</span><span>Kan</span></div></td></tr>
+    <tr class="exrad"><td></td><td colspan="3"><div class="exempel"><span class="rubrik">Exempel</span>\[\begin{aligned}10x+3 &amp;= 4x+63 &amp;&amp;\quad |\; -4x \\ 6x+3 &amp;= 63 &amp;&amp;\quad |\; -3 \\ 6x &amp;= 60 &amp;&amp;\quad |\; /\,6 \\ x &amp;= 10\end{aligned}\]</div></td></tr></tbody>
+  <tbody class="malgrupp"><tr class="malrad"><td class="id">4.2</td><td><p class="mal-text"><b>pröva</b> en lösning i den ursprungliga ekvationen (eller båda ekvationerna i ett system) och <b>bedöma</b> om svaret är rimligt i sammanhanget.</p></td><td class="etikett"><span class="niva g">Grund</span><span class="bloom b5">Värdera</span></td><td class="skatt"><div class="rutor"><span>Inte än</span><span>På väg</span><span>Kan</span></div></td></tr>
+    <tr class="exrad"><td></td><td colspan="3"><div class="exempel"><span class="rubrik">Exempel</span><p>Sätt in \(x=10\) i \(10x+3=4x+63\):</p>\[\text{VL}=10\cdot 10+3=103\qquad \text{HL}=4\cdot 10+63=103\]<p><span class="ratt">✓</span> Vänsterledet är lika med högerledet, så \(x=10\) är rätt.</p></div></td></tr></tbody>
+  <tbody class="malgrupp"><tr class="malrad"><td class="id">4.3</td><td><p class="mal-text"><b>lösa</b> ekvationer med parenteser, minustecken framför en parentes och nämnare, också när en formel används baklänges.</p></td><td class="etikett"><span class="niva k">Kärna</span><span class="bloom b3">Tillämpa</span></td><td class="skatt"><div class="rutor"><span>Inte än</span><span>På väg</span><span>Kan</span></div></td></tr>
+    <tr class="exrad"><td></td><td colspan="3"><div class="exempel"><span class="rubrik">Exempel</span><div class="ex-kolumner"><div>\[\begin{aligned}13-3(z+1) &amp;= z-10 \\ 10-3z &amp;= z-10 &amp;&amp;\quad |\; +3z \\ 10 &amp;= 4z-10 &amp;&amp;\quad |\; +10 \\ 20 &amp;= 4z &amp;&amp;\quad |\; /\,4 \\ 5 &amp;= z\end{aligned}\]</div><div>\[\begin{aligned}\frac{x}{4}+\frac{x}{6} &amp;= 5 &amp;&amp;\quad |\; \cdot 12 \\ 3x+2x &amp;= 60 \\ 5x &amp;= 60 &amp;&amp;\quad |\; /\,5 \\ x &amp;= 12\end{aligned}\]</div></div><p>Formeln \(C=\frac{5(F-32)}{9}\) baklänges när \(C=-40\): gånger 9, delat med 5 och plus 32.</p>\[\frac{5(F-32)}{9}=-40\;\Rightarrow\; 5(F-32)=-360\;\Rightarrow\; F-32=-72\;\Rightarrow\; F=-40\]</div></td></tr></tbody>
+  <tbody class="malgrupp"><tr class="malrad"><td class="id">4.4</td><td><p class="mal-text"><b>lösa</b> enkla andragradsekvationer och ekvationer med \(\sqrt{x}\), och <b>förklara</b> varför en andragradsekvation kan ha två lösningar, en lösning eller ingen lösning.</p></td><td class="etikett"><span class="niva k">Kärna</span><span class="bloom b3">Tillämpa</span></td><td class="skatt"><div class="rutor"><span>Inte än</span><span>På väg</span><span>Kan</span></div></td></tr>
+    <tr class="exrad"><td></td><td colspan="3"><div class="exempel"><span class="rubrik">Exempel</span><div class="ex-kolumner"><div>\[\begin{aligned}2x^2+3 &amp;= 21 &amp;&amp;\quad |\; -3 \\ 2x^2 &amp;= 18 &amp;&amp;\quad |\; /\,2 \\ x^2 &amp;= 9 \\ x &amp;= \pm 3\end{aligned}\]</div><div><p>\(x=3\) och \(x=-3\) ger båda \(x^2=9\): <b>två lösningar</b>.</p><p>\(x^2=0\) har <b>en lösning</b>, \(x=0\).</p><p>\(x^2=-4\) har <b>ingen lösning</b>: ett tal i kvadrat är aldrig negativt.</p><p>\(\sqrt{x}=7\) ger \(x=7^2=49\).</p></div></div></div></td></tr></tbody>
+  <tbody class="malgrupp"><tr class="malrad"><td class="id">4.5</td><td><p class="mal-text"><b>ställa upp</b> en ekvation från en text eller figur genom att införa en variabel, och lösa den. Jag kan också <b>tolka</b> en given ekvation: vad variabeln och varje del står för.</p></td><td class="etikett"><span class="niva k">Kärna</span><span class="bloom b4">Analysera</span></td><td class="skatt"><div class="rutor"><span>Inte än</span><span>På väg</span><span>Kan</span></div></td></tr>
+    <tr class="exrad"><td></td><td colspan="3"><div class="exempel"><span class="rubrik">Exempel</span><table class="oversatt"><tr><td>Tre gånger ett tal</td><td>plus 7</td><td>är 40</td></tr><tr><td>\(3x\)</td><td>\(+\,7\)</td><td>\(=40\)</td></tr></table>\[\begin{aligned}3x+7 &amp;= 40 &amp;&amp;\quad |\; -7 \\ 3x &amp;= 33 &amp;&amp;\quad |\; /\,3 \\ x &amp;= 11\end{aligned}\]<p>Tolka: i \(30x+45(20-x)=720\) kostar ett barn 30 kr och en vuxen 45 kr. \(x\) är antalet barn och \(20-x\) antalet vuxna, 20 personer totalt.</p></div></td></tr></tbody>
+  <tbody class="malgrupp"><tr class="malrad"><td class="id">4.6</td><td><p class="mal-text"><b>ställa upp och lösa</b> ekvationer med procent, där en ökning eller minskning skrivs med förändringsfaktor, också när värdet ändras i flera steg.</p></td><td class="etikett"><span class="niva k">Kärna</span><span class="bloom b3">Tillämpa</span></td><td class="skatt"><div class="rutor"><span>Inte än</span><span>På väg</span><span>Kan</span></div></td></tr>
+    <tr class="exrad"><td></td><td colspan="3"><div class="exempel"><span class="rubrik">Exempel</span><div class="ex-kolumner" style="align-items: flex-start"><div><span class="del">Ett steg</span><p>Priset sänks med 30 % till 840 kr.</p>\[0{,}7x=840\Rightarrow x=\frac{840}{0{,}7}=1\,200\]</div><div><span class="del">Två steg</span><p>Ett pris sänks först med 50 kr och sedan med 10 %. Nu är det 360 kr.</p>\[0{,}9(x-50)=360\Rightarrow x-50=400\Rightarrow x=450\]<p>Procenten räknas på det nya priset \(x-50\), därför parentesen.</p></div></div></div></td></tr></tbody>
+  <tbody class="malgrupp"><tr class="malrad"><td class="id">4.7</td><td><p class="mal-text"><b>använda</b> ekvationer för att lösa problem med proportioner (som 2 : 3 eller 11 : 1), andelar och fakta från geometri och statistik, till exempel vinkelsumman.</p></td><td class="etikett"><span class="niva f">Fördjupning</span><span class="bloom b4">Analysera</span></td><td class="skatt"><div class="rutor"><span>Inte än</span><span>På väg</span><span>Kan</span></div></td></tr>
+    <tr class="exrad"><td></td><td colspan="3"><div class="exempel"><span class="rubrik">Exempel</span><div class="ex-kolumner" style="align-items: flex-start"><div><span class="del">Proportion</span><p>Två vinklar i förhållandet 2 : 3 är tillsammans 90°.</p>\[2x+3x=90\Rightarrow x=18\]<p>Vinklarna är 36° och 54°.</p></div><div><span class="del">Andelar</span><p>Hälften av pojkarna och en fjärdedel av flickorna spelar fotboll. Det är 40 % av klassen. Kalla andelen pojkar \(p\):</p>\[\frac{1}{2}p+\frac{1}{4}(1-p)=0{,}4\Rightarrow \frac{1}{4}p=0{,}15\Rightarrow p=0{,}6\]<p>60 % av klassen är pojkar.</p></div></div></div></td></tr></tbody>
+</table>
+
+<!-- ================================================================ 5 -->
+<table class="mal">
+  <tbody class="malgrupp"><tr class="omradesrad"><td colspan="4"><h2><span class="omr">5</span> Ekvationssystem</h2></td></tr><tr class="kolumnrad"><th></th><th>Jag kan …</th><th>Nivå och Bloom</th><th>Självskattning</th></tr><tr class="malrad"><td class="id">5.1</td><td><p class="mal-text"><b>undersöka</b> vilka par \((x,y)\) som löser en ekvation med två variabler, som \(2x+y=6\), och <b>förklara</b> att de är oändligt många och ligger på en rät linje. Jag kan skriva linjen som \(y=kx+m\) och avgöra om sambandet är proportionellt.</p></td><td class="etikett"><span class="niva k">Kärna</span><span class="bloom b4">Analysera</span></td><td class="skatt"><div class="rutor"><span>Inte än</span><span>På väg</span><span>Kan</span></div></td></tr>
+    <tr class="exrad"><td></td><td colspan="3"><div class="exempel"><span class="rubrik">Exempel</span><div class="ex-kolumner" style="align-items: flex-start"><div style="flex:none"><table class="stegtabell"><tr><th>\(x\)</th><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><th>\(y\)</th><td>6</td><td>4</td><td>2</td><td>0</td></tr></table></div><div><p>När \(x\) ökar med 1 minskar \(y\) med 2, så att \(2x+y\) hela tiden är 6:</p>\[2x+y=6\;\Leftrightarrow\; y=-2x+6\]<p>Linjen går inte genom origo, så sambandet är linjärt men inte proportionellt. \(3x-y=0\) ger \(y=3x\), som är proportionellt.</p></div></div></div></td></tr></tbody>
+  <tbody class="malgrupp"><tr class="malrad"><td class="id">5.2</td><td><p class="mal-text"><b>lösa</b> ett linjärt ekvationssystem grafiskt: skriva ekvationerna i formen \(y=kx+m\), rita båda linjerna, läsa av skärningspunkten och pröva den. Jag kan också <b>förklara</b> varför skärningspunkten är lösningen, och vad parallella linjer betyder.</p></td><td class="etikett"><span class="niva k">Kärna</span><span class="bloom b3">Tillämpa</span></td><td class="skatt"><div class="rutor"><span>Inte än</span><span>På väg</span><span>Kan</span></div></td></tr>
+    <tr class="exrad"><td></td><td colspan="3"><div class="exempel"><span class="rubrik">Exempel</span><div class="ex-kolumner"><div><svg class="exfig" width="30mm" height="40mm" viewBox="0 0 30 40"><line x1="2.4" y1="38.4" x2="2.4" y2="6.0" stroke="#e1e6ef" stroke-width="0.2"/><line x1="6.0" y1="38.4" x2="6.0" y2="6.0" stroke="#e1e6ef" stroke-width="0.2"/><line x1="9.6" y1="38.4" x2="9.6" y2="6.0" stroke="#e1e6ef" stroke-width="0.2"/><line x1="13.2" y1="38.4" x2="13.2" y2="6.0" stroke="#e1e6ef" stroke-width="0.2"/><line x1="16.8" y1="38.4" x2="16.8" y2="6.0" stroke="#e1e6ef" stroke-width="0.2"/><line x1="20.4" y1="38.4" x2="20.4" y2="6.0" stroke="#e1e6ef" stroke-width="0.2"/><line x1="24.0" y1="38.4" x2="24.0" y2="6.0" stroke="#e1e6ef" stroke-width="0.2"/><line x1="1.3199999999999994" y1="36.6" x2="25.44" y2="36.6" stroke="#e1e6ef" stroke-width="0.2"/><line x1="1.3199999999999994" y1="33.0" x2="25.44" y2="33.0" stroke="#e1e6ef" stroke-width="0.2"/><line x1="1.3199999999999994" y1="29.4" x2="25.44" y2="29.4" stroke="#e1e6ef" stroke-width="0.2"/><line x1="1.3199999999999994" y1="25.8" x2="25.44" y2="25.8" stroke="#e1e6ef" stroke-width="0.2"/><line x1="1.3199999999999994" y1="22.2" x2="25.44" y2="22.2" stroke="#e1e6ef" stroke-width="0.2"/><line x1="1.3199999999999994" y1="18.6" x2="25.44" y2="18.6" stroke="#e1e6ef" stroke-width="0.2"/><line x1="1.3199999999999994" y1="15.0" x2="25.44" y2="15.0" stroke="#e1e6ef" stroke-width="0.2"/><line x1="1.3199999999999994" y1="11.399999999999999" x2="25.44" y2="11.399999999999999" stroke="#e1e6ef" stroke-width="0.2"/><line x1="1.3199999999999994" y1="7.800000000000001" x2="25.44" y2="7.800000000000001" stroke="#e1e6ef" stroke-width="0.2"/><line x1="1.3199999999999994" y1="33.0" x2="25.44" y2="33.0" stroke="#333" stroke-width="0.35"/><line x1="6.0" y1="38.4" x2="6.0" y2="6.0" stroke="#333" stroke-width="0.35"/><line x1="5.1" y1="38.4" x2="21.3" y2="6.0" stroke="#1f4e8c" stroke-width="0.55"/><line x1="1.3199999999999994" y1="30.48" x2="25.44" y2="6.359999999999999" stroke="#b0412a" stroke-width="0.55" stroke-dasharray="1.4 0.8"/><circle cx="16.8" cy="15.0" r="0.9" fill="#161616"/><text x="18.400000000000002" y="17.6" text-anchor="start" style="font-family:'Times New Roman',serif;font-size:3px">(3, 5)</text><text x="10.68" y="7.440000000000001" text-anchor="end" style="font-family:'Times New Roman',serif;font-style:italic;font-size:2.9px">y = 2x − 1</text><text x="23.64" y="13.920000000000002" text-anchor="end" style="font-family:'Times New Roman',serif;font-style:italic;font-size:2.9px">y = x + 2</text></svg></div><div><p>Skärningspunkten \((3,5)\) ligger på båda linjerna, så den uppfyller båda ekvationerna samtidigt.</p><p>\(y=2x+1\) och \(y=2x-3\) har samma \(k\)-värde. Linjerna är parallella och skär aldrig varandra, så systemet saknar lösning.</p></div></div></div></td></tr></tbody>
+  <tbody class="malgrupp"><tr class="malrad"><td class="id">5.3</td><td><p class="mal-text"><b>lösa</b> ett linjärt ekvationssystem med ersättningsmetoden och redovisa stegen: lös ut en variabel, ersätt, lös ekvationen, räkna ut den andra variabeln och pröva.</p></td><td class="etikett"><span class="niva k">Kärna</span><span class="bloom b3">Tillämpa</span></td><td class="skatt"><div class="rutor"><span>Inte än</span><span>På väg</span><span>Kan</span></div></td></tr>
+    <tr class="exrad"><td></td><td colspan="3"><div class="exempel"><span class="rubrik">Exempel</span><div class="ex-kolumner"><div>\[\begin{cases}2y-4x=-2\\ y-x=2\end{cases}\]</div><div><ol class="steg"><li><b>Lös ut</b> \(y\): \(y=x+2\)</li><li><b>Ersätt</b>: \(2(x+2)-4x=-2\)</li><li><b>Lös</b>: \(-2x+4=-2\), så \(x=3\)</li><li><b>Den andra</b>: \(y=3+2=5\)</li><li><b>Pröva</b>: \(2\cdot 5-4\cdot 3=-2\) och \(5-3=2\) <span class="ratt">✓</span></li></ol></div></div></div></td></tr></tbody>
+  <tbody class="malgrupp"><tr class="malrad"><td class="id">5.4</td><td><p class="mal-text"><b>ställa upp</b> ett ekvationssystem från ett textproblem genom att införa variabler och ordna informationen, till exempel i en tabell, och <b>tolka</b> lösningen i sammanhanget.</p></td><td class="etikett"><span class="niva f">Fördjupning</span><span class="bloom b4">Analysera</span></td><td class="skatt"><div class="rutor"><span>Inte än</span><span>På väg</span><span>Kan</span></div></td></tr>
+    <tr class="exrad"><td></td><td colspan="3"><div class="exempel"><span class="rubrik">Exempel</span><div class="ex-kolumner"><div><table class="stegtabell"><tr><th></th><th>Vuxna</th><th>Barn</th><th>Totalt</th></tr><tr><th>Antal</th><td>\(v\)</td><td>\(b\)</td><td>30</td></tr><tr><th>Kostnad</th><td>\(120v\)</td><td>\(70b\)</td><td>2 850 kr</td></tr></table></div><div>\[\begin{cases}v+b=30\\ 120v+70b=2\,850\end{cases}\]<p>Lösningen: 15 vuxna och 15 barn.</p></div></div></div></td></tr></tbody>
+</table>
+
+<!-- ================================================================ 6 -->
+<table class="mal">
+  <tbody class="malgrupp"><tr class="omradesrad"><td colspan="4"><h2><span class="omr">6</span> Resonera och skapa med algebra</h2></td></tr><tr class="kolumnrad"><th></th><th>Jag kan …</th><th>Nivå och Bloom</th><th>Självskattning</th></tr><tr class="malrad"><td class="id">6.1</td><td><p class="mal-text"><b>bevisa</b> med algebra att något alltid gäller, till exempel varför ett taltrick fungerar eller en regel för heltal.</p></td><td class="etikett"><span class="niva f">Fördjupning</span><span class="bloom b5">Värdera</span></td><td class="skatt"><div class="rutor"><span>Inte än</span><span>På väg</span><span>Kan</span></div></td></tr>
+    <tr class="exrad"><td></td><td colspan="3"><div class="exempel"><span class="rubrik">Exempel</span><p>Tre heltal i rad:</p>\[n+(n+1)+(n+2)=3n+3=3(n+1)\]<p>Summan är 3 gånger ett heltal, alltså <b>alltid</b> delbar med 3, vilket heltal \(n\) än är.</p></div></td></tr></tbody>
+  <tbody class="malgrupp"><tr class="malrad"><td class="id">6.2</td><td><p class="mal-text"><b>hitta på</b> egna problem: en textuppgift som leder till en given ekvation, eller ett eget mönster med en förenklad formel.</p></td><td class="etikett"><span class="niva k">Kärna</span><span class="bloom b6">Skapa</span></td><td class="skatt"><div class="rutor"><span>Inte än</span><span>På väg</span><span>Kan</span></div></td></tr>
+    <tr class="exrad"><td></td><td colspan="3"><div class="exempel"><span class="rubrik">Exempel</span><div class="ex-kolumner"><div><span class="del">Ekvationen</span>\[0{,}8x-50=350\]</div><div><span class="del">Min textuppgift</span><p><i>”En jacka sänks med 20 % och sedan med 50 kr till. Nu kostar den 350 kr. Vad kostade den från början?”</i></p><p>Svar: 500 kr</p></div></div></div></td></tr></tbody>
+</table>
+
+<!-- ================================================================ förmågor och begrepp -->
+<h2>Förmågorna i algebra</h2>
+<p>Lärandemålen tränar de fem förmågorna i matematik. Så här syns de i kapitlet:</p>
+<table class="enkel">
+  <tr><th style="width:23%">Förmåga</th><th style="width:47%">Det betyder i algebra att du kan …</th><th>Mål</th></tr>
+  <tr><td><b>Begrepp</b></td><td>beskriva begreppen i kapitlet och hur de hänger ihop, till exempel uttryck och ekvation, eller differens och \(k\)-värde.</td><td>1.1, 2.4, 3.1, 3.3, 4.4, 5.1, 5.2</td></tr>
+  <tr><td><b>Metod</b></td><td>välja och använda effektiva metoder för att förenkla, beräkna och lösa rutinuppgifter.</td><td>1.2, 2.1–2.3, 2.5, 3.2, 4.1, 4.3, 4.6, 5.2, 5.3</td></tr>
+  <tr><td><b>Problemlösning</b></td><td>formulera och lösa problem, modellera situationer med uttryck och ekvationer, pröva andra vägar och bedöma om modellen och svaret är rimliga.</td><td>1.3, 2.7, 3.4, 3.5, 4.5–4.7, 5.4, 6.2</td></tr>
+  <tr><td><b>Resonemang</b></td><td>föra och följa matematiska resonemang, till exempel granska en lösning eller bevisa att något alltid gäller.</td><td>2.6, 2.8, 4.2, 5.1, 6.1</td></tr>
+  <tr><td><b>Kommunikation</b></td><td>redovisa beräkningar, steg och slutsatser tydligt med ord, bilder, tabeller och matematiska symboler.</td><td>alla, särskilt 2.4, 4.1, 5.3</td></tr>
+</table>
+
+<!-- ================================================================ lärarbilaga -->
+<h2 class="ny-sida">Lärarbilaga: koppling till material</h2>
+<p>Tabellen visar vilket övningsmaterial som hör till varje område. Arbetsbladen från Matematik XYZ (X = åk 7, Y = åk 8, Z = åk 9) ligger i <code>matteprov/algebra/underlag_matematikxyz/</code>. De är upphovsrättsskyddade och används bara som underlag för egna blad. De får inte delas ut eller publiceras.</p>
+<table class="enkel">
+  <tr><th style="width:24%">Område</th><th style="width:44%">Matematik XYZ, arbetsblad</th><th>Egna arbetsblad</th></tr>
+  <tr><td><b>1</b> Algebraiska uttryck</td><td>X 048, 049, 052 · Y 52 · Z 36, 37, 45, 51</td><td>Balansmetoden, del 6 · Algebra på nationella prov, uppgift 2, 4, 5, 9, 10, 17</td></tr>
+  <tr><td><b>2</b> Förenkling och distributiva lagen</td><td>X 058 · Y 53, 57–63, 71, 72 · Z 39, 40, 41</td><td>Algebra på nationella prov, uppgift 3, 7, 12, 21</td></tr>
+  <tr><td><b>3</b> Mönster och talföljder</td><td>X 050, 051 · Y 54, 55, 56 · Z 37</td><td>Talföljder · Kluriga problem · Algebra på nationella prov, uppgift 6, 13, 14, 18, 22</td></tr>
+  <tr><td><b>4</b> Ekvationer</td><td>X 053–057 · Y 64–70 · Z 42–44, 46–48, 52, 57</td><td>Balansmetoden · Kluriga problem, proportion och procent · Algebra på nationella prov, uppgift 1, 8, 11, 15, 16, 17, 19, 20, 21</td></tr>
+  <tr><td><b>5</b> Ekvationssystem</td><td>Z 49, 50</td><td>Ekvationssystem · Algebra på nationella prov, uppgift 16</td></tr>
+  <tr><td><b>6</b> Resonera och skapa</td><td>Z 38</td><td>Talföljder uppgift 20 och 24 · Algebra på nationella prov, uppgift 22</td></tr>
+</table>
+
+<h3>Uppgifterna i proven och målen</h3>
+<p>Varje uppgift i övningsproven och slutprovet med de mål den prövar, så att inget som testas saknas bland målen. Alla mål prövas i minst ett av proven. B-serien (1B–4B) har samma uppgifter med andra tal och prövar samma mål. ★ är Bevisfrågan sist i övningsproven. Slutprovets kolumn gäller slutprovets egen numrering.</p>
+<table class="enkel tackning">
+  <tr><th style="width:10%">Uppgift</th><th>Övningsprov 1A</th><th>Övningsprov 2A</th><th>Övningsprov 3A</th><th>Övningsprov 4A</th><th>Slutprov 1</th></tr>
+  <tr><td><b>1</b></td><td>2.1, 2.2, 2.3, 2.5</td><td>2.1, 2.2, 2.3, 2.5</td><td>2.1, 2.2, 2.3, 2.5</td><td>2.1, 2.2, 2.3, 2.5</td><td>2.2</td></tr>
+  <tr><td><b>2</b></td><td>4.1, 4.2, 4.3, 4.4</td><td>4.1, 4.2, 4.3, 4.4</td><td>4.1, 4.2, 4.3, 4.4</td><td>4.1, 4.2, 4.3, 4.4</td><td>2.1</td></tr>
+  <tr><td><b>3</b></td><td>1.1, 1.3, 2.1, 2.3, 2.6, 4.3</td><td>1.2, 1.3, 2.2, 2.5, 4.1, 4.4, 4.6, 5.3</td><td>1.2, 1.3, 2.2, 2.5, 3.2, 4.1, 4.6, 5.2</td><td>1.2, 1.3, 2.1, 2.5, 3.3, 4.2</td><td>4.6</td></tr>
+  <tr><td><b>4</b></td><td>4.1, 4.5, 4.6</td><td>4.1, 4.5, 4.6</td><td>4.1, 4.5, 4.6</td><td>4.1, 4.5, 4.6, 6.2</td><td>3.1, 3.2</td></tr>
+  <tr><td><b>5</b></td><td>3.1, 3.2, 3.3</td><td>3.1, 3.2, 3.3</td><td>3.1, 3.2, 3.3</td><td>3.1, 3.2, 3.3</td><td>4.1, 4.2</td></tr>
+  <tr><td><b>6</b></td><td>1.2, 5.1</td><td>3.4</td><td>4.5, 4.7</td><td>1.2, 3.2, 4.3, 4.5</td><td>1.2, 5.1</td></tr>
+  <tr><td><b>7</b></td><td>5.2, 5.3</td><td>5.2, 5.3</td><td>5.2, 5.3</td><td>5.2, 5.3</td><td>5.2, 5.3</td></tr>
+  <tr><td><b>8</b></td><td>1.3, 5.4</td><td>1.2, 5.4</td><td>5.4</td><td>1.3, 4.6, 5.4</td><td>5.4</td></tr>
+  <tr><td><b>9</b></td><td>2.2, 2.3, 2.8</td><td>2.2, 2.3, 2.8</td><td>2.2, 2.3, 2.8</td><td>2.2, 2.3, 2.8</td><td>2.3</td></tr>
+  <tr><td><b>10</b></td><td>1.3, 2.7</td><td>1.3, 2.7</td><td>1.3, 2.7</td><td>1.3, 2.3, 2.7</td><td>2.7</td></tr>
+  <tr><td><b>11</b></td><td>4.5, 4.7</td><td>4.3, 4.5, 4.7</td><td>4.7</td><td>4.3, 4.5, 4.7</td><td>4.5</td></tr>
+  <tr><td><b>12</b></td><td>3.2, 3.5</td><td>2.6, 3.5</td><td>2.6, 3.5</td><td>3.2, 3.5</td><td>3.5</td></tr>
+  <tr><td><b>★</b></td><td>6.1</td><td>6.1</td><td>6.1</td><td>6.1</td><td>–</td></tr>
+</table>
+
+<p class="liten">Lärandemålen bygger på den tidigare studieguiden i algebra och algebrauppgifterna i de nationella proven 2013–2019, kompletterad med det som övas i arbetsbladen för åk 7–9: värdet av uttryck, uttryck och ekvationer med procent och proportioner, ekvationer med nämnare, att granska förenklingar och att bevisa med algebra.</p>
+
+</main>
+<script>
+renderMathInElement(document.body, { delimiters: [{ left: '\\(', right: '\\)', display: false }, { left: '\\[', right: '\\]', display: true }], fleqn: true, throwOnError: false });
+</script>
+</body>
+</html>

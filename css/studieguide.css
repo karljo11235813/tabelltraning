@@ -1,0 +1,45 @@
+/* Studieguiden (studieguide-algebra.html, js/studieguide/). Laddas efter styles.css och använder dess färger, så att
+   sidan fungerar i ljust och mörkt tema. */
+.sg-subtitle { margin: 2px 0 0; color: var(--text-muted); font-weight: 700; }
+.sg-content { display: grid; gap: 22px; }
+.sg-section h3 { margin: 0 0 10px; font-size: 1.15rem; color: var(--accent); border-bottom: 2px solid var(--accent-soft); padding-bottom: 4px; }
+.sg-note { margin: 0 0 10px; color: var(--text-muted); }
+.sg-test { margin: 0 0 10px; font-weight: 700; font-size: 1.05rem; }
+
+/* Biljetten: ett stort kort att trycka på. */
+.sg-ticket { display: grid; gap: 2px; padding: 14px 16px; border-radius: 12px; border: 2px solid var(--accent); background: var(--accent-soft); color: var(--text); text-decoration: none; }
+.sg-ticket:hover { border-color: var(--accent-strong); }
+.sg-ticket:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
+.sg-ticket-title { font-family: "Baloo 2", sans-serif; font-size: 1.3rem; font-weight: 800; color: var(--accent-strong); }
+.sg-ticket-title::after { content: " →"; }
+
+/* Dokument: titel, en mening och knapparna Webb och PDF. */
+.sg-docs { display: grid; gap: 10px; }
+.sg-docs-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+.sg-doc { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.sg-doc-title { font-weight: 800; }
+.sg-doc-desc { color: var(--text-muted); font-size: 0.95rem; }
+.sg-doc-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.sg-btn { display: inline-block; padding: 6px 14px; border-radius: 8px; border: 2px solid var(--accent); color: var(--accent-strong); font-weight: 800; text-decoration: none; min-height: 40px; line-height: 24px; }
+.sg-btn:hover { background: var(--accent-soft); }
+.sg-btn:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
+
+/* Veckorna: en rad per vecka, innevarande vecka markerad, lov nedtonat. */
+.sg-weeks { display: grid; gap: 8px; }
+.sg-week { display: grid; grid-template-columns: 130px 1fr; gap: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; }
+.sg-week-head { display: grid; align-content: start; gap: 2px; }
+.sg-week-nr { font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 1.1rem; }
+.sg-week-dates { color: var(--text-muted); font-size: 0.95rem; }
+.sg-week-title { font-weight: 800; }
+.sg-week-body p { margin: 2px 0 0; }
+.sg-week-docs { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 6px; }
+.sg-week-docs a { color: var(--accent-strong); font-weight: 700; }
+.sg-week.is-off { opacity: 0.65; border-style: dashed; }
+.sg-week.is-current { border: 2px solid var(--accent); background: var(--accent-soft); }
+.sg-now { justify-self: start; margin-top: 4px; padding: 1px 8px; border-radius: 999px; background: var(--accent); color: var(--surface); font-size: 0.8rem; font-weight: 800; }
+
+@media (max-width: 560px) {
+  .sg-week { grid-template-columns: 1fr; gap: 4px; }
+  .sg-week-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  .sg-now { margin-top: 0; }
+}

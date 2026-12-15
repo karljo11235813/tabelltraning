@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distributiva lagen – arbetsblad</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<style>
+  /* Sidorna flödar fritt: sidhuvud och sidnummer står i sidmarginalen, utom på första sidan. */
+  @page {
+    size: A4; margin: 15mm 15mm 12mm 15mm;
+    @top-left { content: "Distributiva lagen · Arbetsblad"; font: 9pt Arial, sans-serif; color: #555; vertical-align: bottom; padding-bottom: 3mm; }
+    @top-right { content: "Sida " counter(page); font: 9pt Arial, sans-serif; color: #555; vertical-align: bottom; padding-bottom: 3mm; }
+  }
+  @page :first { @top-left { content: none; } @top-right { content: none; } }
+  * { box-sizing: border-box; }
+  html { background: #e9e9ec; }
+  body {
+    margin: 0;
+    font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.38;
+    color: #161616;
+    background: #e9e9ec;
+  }
+  .blad {
+    width: 180mm;
+    margin: 10mm auto;
+    background: #fff;
+    box-shadow: 0 0 0 12mm #fff, 0 2px 14mm rgba(0,0,0,.18);
+  }
+  .blad + .blad { margin-top: 34mm; }
+  @media print {
+    html, body { background: #fff; }
+    .blad { margin: 0; box-shadow: none; }
+    .blad + .blad { margin-top: 0; break-before: page; }
+  }
+  .katex { font-size: 1.06em; }
+  .katex-display { margin: 1mm 0; }
+  .katex-display.fleqn > .katex { padding-left: 4mm; }
+
+  /* Första sidan */
+  .topp { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 3mm; }
+  h1 { font-size: 26pt; font-weight: 700; letter-spacing: -0.3px; margin: 0; line-height: 1.1; }
+  .underrubrik { font-size: 13pt; color: #1f4e8c; font-weight: 700; margin-top: 1mm; }
+  .namn { font-size: 11pt; padding-bottom: 1mm; white-space: nowrap; }
+  .svarslinje { display: inline-block; min-width: 62mm; border-bottom: 1.2px solid #161616; margin-left: 1.5mm; transform: translateY(-1mm); }
+  .intro { margin: 0 0 2mm 0; color: #333; font-size: 10pt; }
+
+  /* Delar, exempel och övningar */
+  h2.del {
+    font-size: 13pt; color: #1f4e8c;
+    border-bottom: 2px solid #1f4e8c;
+    margin: 5mm 0 2.5mm 0; padding-bottom: 0.6mm;
+    break-after: avoid;
+  }
+  .intro + .start h2.del { margin-top: 1mm; }
+  .start { break-inside: avoid; }
+  h3 { font-size: 11pt; margin: 3mm 0 1.2mm 0; break-after: avoid; }
+  p { margin: 0 0 1.2mm 0; }
+  .ex { margin: 0 0 2.2mm 0; break-inside: avoid; }
+  .ex > p { margin: 0 0 0.8mm 0; }
+  .exnr { font-weight: 700; color: #1f4e8c; margin-right: 1.5mm; }
+  .exrad { display: flex; gap: 8mm; align-items: flex-start; }
+  .exrad > .text { flex: 1; min-width: 0; }
+  .exrad > figure { margin: 0; flex-shrink: 0; text-align: center; }
+  figcaption { font-size: 8pt; color: #555; margin-top: 0.5mm; }
+  ol.delar { list-style: none; counter-reset: del; margin: 0.8mm 0 1.5mm 0; padding: 0 0 0 7mm; }
+  ol.delar > li { counter-increment: del; position: relative; margin: 0 0 2mm 0; break-inside: avoid; }
+  ol.delar > li::before { content: counter(del, upper-alpha) ")"; position: absolute; left: -6.5mm; font-weight: 700; color: #1f4e8c; }
+  ul.punkter { margin: 0.5mm 0 1mm 0; padding-left: 6mm; }
+  ul.punkter li { margin-bottom: 0.3mm; }
+  .kalla { font-size: 8.5pt; color: #666; }
+
+  /* Repetition: genomgången i en ruta och tabelluppgifterna */
+  .teori { border-left: 3px solid #1f4e8c; background: #f4f7fb; padding: 2mm 4mm; margin: 0 0 2.5mm 0; break-inside: avoid; }
+  .teori h3 { margin: 0 0 1.2mm 0; }
+  .teori ul { margin: 0 0 1.2mm 0; padding-left: 5mm; }
+  .teori li { margin-bottom: 0.6mm; }
+  .teori p:last-child { margin-bottom: 0; }
+  .tuppg { display: flex; gap: 6mm; align-items: flex-start; padding: 2mm 0; border-bottom: 1px solid #e1e6ef; break-inside: avoid; }
+  .tuppg:last-of-type { border-bottom: none; }
+  .tuppg .tnr { font-weight: 700; color: #1f4e8c; font-size: 12pt; width: 6mm; flex-shrink: 0; }
+  .tuppg ol.delar { margin: 0; flex: 1; }
+  .tuppg ol.delar > li { margin-bottom: 0.8mm; }
+  ol.delar.sma > li::before { content: counter(del, lower-alpha) ")"; }
+  .vt { border-collapse: collapse; flex-shrink: 0; }
+  .vt th, .vt td { border: 1px solid #555; padding: 0.8mm 2mm; text-align: left; width: 16mm; height: 7mm; }
+  .vt th { background: #eef3fa; }
+  .los .vt th, .los .vt td { height: auto; width: auto; padding: 0.4mm 2.5mm; }
+  .los .rad { display: flex; gap: 6mm; align-items: flex-start; }
+  .los .rad > .text { flex: 1; min-width: 0; }
+  svg.koord { display: block; overflow: visible; flex-shrink: 0; }
+  svg.koord .ruta { stroke: #d3dae4; stroke-width: 0.2; fill: none; }
+  svg.koord .axel { stroke: #333; stroke-width: 0.35; }
+  svg.koord .pil { fill: #333; }
+  svg.koord .graf { stroke: #1f4e8c; stroke-width: 0.45; stroke-dasharray: 1.6 1; fill: none; }
+  svg.koord .punkt { fill: #a33a12; }
+  svg.koord text { font-family: Arial, sans-serif; font-size: 2.1px; fill: #333; paint-order: stroke; stroke: #fff; stroke-width: 0.7px; }
+  svg.koord text.namn { font-size: 2.8px; font-style: italic; }
+  svg.koord .linje { stroke: #161616; stroke-width: 0.5; fill: none; }
+  svg.koord .steg { stroke: #b07d00; stroke-width: 0.45; stroke-dasharray: 1.2 0.8; fill: none; }
+  svg.koord text.s { font-size: 2.2px; fill: #b07d00; font-weight: 700; }
+  svg.koord text.p { font-size: 2.1px; fill: #a33a12; }
+  .teori .rad { display: flex; gap: 6mm; align-items: flex-start; }
+  .teori .rad > .text { flex: 1; min-width: 0; }
+  ol.delar.siffror > li::before { content: counter(del); }
+  .sammanfattning { background: #fff; border: 1px solid #c9d3e2; border-radius: 1mm; padding: 1.2mm 2.5mm; margin-top: 1.5mm; }
+
+  /* Fyrhörningen ABCD */
+  svg.figur polygon { fill: #ececec; stroke: #333; stroke-width: 0.5; }
+  svg.figur text { font-family: Arial, sans-serif; font-size: 4px; fill: #161616; text-anchor: middle; dominant-baseline: central; }
+
+  /* Info och tips: en grå ruta med kryssrutor */
+  .tips {
+    background: #f2f2f2; border-radius: 1.5mm;
+    padding: 2mm 4mm 2mm 4mm; margin: 2.5mm 0 1mm 0;
+    break-inside: avoid;
+  }
+  .tips h3 { margin: 0 0 1.2mm 0; }
+  ul.check { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 8mm; }
+  ul.check li { position: relative; padding-left: 6mm; margin: 0 0 1.2mm 0; break-inside: avoid; }
+  ul.check li::before {
+    content: ""; position: absolute; left: 0; top: 0.6mm;
+    width: 3.2mm; height: 3.2mm; border: 1.2px solid #333; border-radius: 0.5mm; background: #fff;
+  }
+  ul.check ul.check { columns: 1; margin-top: 0.8mm; }
+  ul.check ul.check li { margin-bottom: 0.6mm; }
+
+  /* Facit */
+  .facitrubrik {
+    display: flex; justify-content: space-between; align-items: baseline;
+    border-bottom: 2.5px solid #1f4e8c;
+    padding-bottom: 1.2mm; margin-bottom: 1mm;
+  }
+  .facitrubrik h2 { margin: 0; font-size: 17pt; color: #1f4e8c; }
+  .facitrubrik span { font-size: 10pt; color: #555; }
+  .facit { font-size: 9pt; line-height: 1.32; }
+  .facit h3 { font-size: 10pt; margin: 2.5mm 0 0 0; }
+  .facit h2.del { font-size: 11pt; margin: 3.5mm 0 0 0; }
+  .facitinfo { font-size: 9pt; color: #444; margin: 1.5mm 0 0 0; }
+  .los { display: grid; grid-template-columns: 11mm 1fr; padding: 1.5mm 0; border-bottom: 1px solid #e1e6ef; break-inside: avoid; }
+  .los p { margin: 0 0 0.8mm 0; }
+  .los p:last-child { margin-bottom: 0; }
+  .los .nr { font-weight: 700; color: #1f4e8c; }
+  .los .katex-display.fleqn > .katex { padding-left: 2mm; }
+  .facit .katex-display { margin: 0.3mm 0; }
+  .facit .los { padding: 1.1mm 0; }
+  .facit .los p { margin-bottom: 0.5mm; }
+  .sv { color: #1f4e8c; font-weight: 700; }
+  .ok { color: #2d6a2d; font-weight: 700; }
+
+  /* Distributiva lagen: uppgifter med nummer i marginalen, deluppgifter i kolumner, figurer bredvid texten. */
+  body { line-height: 1.33; }
+  h2.del { margin: 3.6mm 0 1.6mm 0; }
+  .uppg { display: grid; grid-template-columns: 7mm 1fr; padding: 0.95mm 0; border-bottom: 1px solid #e1e6ef; break-inside: avoid; }
+  .uppg:last-child { border-bottom: none; }
+  .uppg > .nr { font-weight: 700; color: #1f4e8c; font-size: 11.5pt; line-height: 1.25; }
+  .uppg p { margin: 0 0 0.9mm 0; }
+  ol.delar.k2, ol.delar.k3, ol.delar.k4 { display: grid; column-gap: 9mm; row-gap: 1.3mm; margin: 0.6mm 0 0.4mm 0; }
+  ol.delar.k2 { grid-template-columns: repeat(2, 1fr); }
+  ol.delar.k3 { grid-template-columns: repeat(3, 1fr); }
+  ol.delar.k4 { grid-template-columns: repeat(4, 1fr); }
+  ol.delar.k2 > li, ol.delar.k3 > li, ol.delar.k4 > li { margin: 0; }
+  ol.delar.tat > li { margin-bottom: 1mm; }
+  ol.delar > li.hel { grid-column: 1 / -1; }
+  table.val { border-collapse: collapse; margin: 0.8mm 0 0.3mm 0; }
+  table.val td { padding: 0.7mm 3mm; border-bottom: 1px solid #e1e6ef; }
+  table.val td.bokstav { font-weight: 700; color: #1f4e8c; padding-left: 0; padding-right: 1.5mm; }
+  table.val td.alt { border: 1px solid #b9c4d6; text-align: left; min-width: 22mm; }
+  table.val td.lika { padding-right: 4mm; }
+  table.val b.altnr { color: #1f4e8c; margin-right: 2.5mm; }
+  .figrad { display: flex; gap: 5mm; align-items: flex-start; }
+  .figrad > .text { flex: 1; min-width: 0; }
+  .figrad > svg { flex-shrink: 0; }
+  .tvakol { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8mm; }
+  .tvakol > .uppg:nth-last-child(2) { border-bottom: none; }
+  svg.fig { display: block; overflow: visible; }
+  svg.fig text { font-family: "Times New Roman", serif; font-style: italic; font-size: 4.2px; fill: #161616; }
+  svg.fig text.tal { font-family: Arial, sans-serif; font-style: normal; font-size: 3.6px; }
+  svg.fig .farg { fill: #bfd2f2; stroke: #333; stroke-width: 0.35; }
+  svg.fig .gra { fill: #cfcfcf; stroke: #333; stroke-width: 0.35; }
+  svg.fig .vit { fill: #fff; stroke: #333; stroke-width: 0.35; }
+  svg.fig .streck { fill: #fff; stroke: #333; stroke-width: 0.35; stroke-dasharray: 1 0.8; }
+  svg.fig .kub1 { fill: #f2f2f2; stroke: #555; stroke-width: 0.35; }
+  svg.fig .kub2 { fill: #e2e2e2; stroke: #555; stroke-width: 0.35; }
+  svg.fig .kub3 { fill: #c8c8c8; stroke: #555; stroke-width: 0.35; }
+  svg.fig .matt { stroke: #333; stroke-width: 0.3; fill: none; marker-start: url(#pil); marker-end: url(#pil); }
+  b.bokst { color: #1f4e8c; }
+  .facit ol.delar.k2, .facit ol.delar.k3, .facit ol.delar.k4 { row-gap: 0.6mm; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><marker id="pil" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="3.2" markerHeight="3.2" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" fill="#333"/></marker></defs></svg>
+
+<section class="blad">
+<div class="topp"><div><h1>Distributiva lagen</h1><div class="underrubrik">Algebra · Arbetsblad</div></div><div class="namn">Namn:<span class="svarslinje"></span></div></div>
+
+<h2 class="del">A Förenkla och multiplicera in</h2>
+<div class="uppg"><span class="nr">1</span><div><p>Förenkla så långt som möjligt. Skriv <i>går inte</i> om uttrycket inte går att förenkla.</p><ol class="delar sma k4"><li>\(6b-b-2b\)</li><li>\(4x+5x\)</li><li>\(5x+3y-2x+y\)</li><li>\(4x\cdot 5x\)</li><li>\(3x\cdot 7y\)</li><li>\(4a+2b-a-5b\)</li><li>\(5ab+2ab\)</li><li>\(3y^2+4y^2\)</li><li>\(2x\cdot 3y+xy\)</li><li>\(2x+7y-x-4y\)</li><li>\(5xy+x\)</li><li>\(8a^2-3a\)</li></ol></div></div>
+<div class="uppg"><span class="nr">2</span><div><p>Beräkna med distributiva lagen. Skriv först ett av talen i <b>utvecklad form</b>, till exempel \(23=20+3\): \({5\cdot 23=5\cdot(20+3)=5\cdot 20+5\cdot 3=100+15=115}\). Visa dina beräkningar.</p><ol class="delar sma k3"><li>\(3\cdot 14\)</li><li>\(4\cdot 183\)</li><li>\(4\cdot 1253\)</li><li class="hel">\(12\cdot 14\) genom att skriva båda talen i utvecklad form, \((10+2)(10+4)\), och multiplicera varje term i den ena parentesen med varje term i den andra. Hur många multiplikationer blir det?</li><li>\(13\cdot 15\) på samma sätt.</li><li>\(32\cdot 143\) på samma sätt. Hur många multiplikationer?</li><li>\(23\cdot 48\) på två olika sätt.</li></ol></div></div>
+<div class="uppg"><span class="nr">3</span><div><p>Skriv uttrycken utan parentes med hjälp av <b>distributiva lagen</b>.</p><ol class="delar sma k4"><li>\(4(x+6)\)</li><li>\(7(3-y)\)</li><li>\(5(2a+3)\)</li><li>\(3x(x-4)\)</li><li>\(-2(a-5b)\)</li><li>\(-4y(y-2)\)</li><li>\(3z(2y-x)\)</li></ol></div></div>
+<div class="uppg"><span class="nr">4</span><div><p>Minustecken framför en parentes: ta bort parentesen och byt tecken på <b>alla</b> termer inuti. Förenkla så långt som möjligt.</p><ol class="delar sma k2"><li>\(2-(3-2x+4y)\)</li><li>\(12y-5(2y+7)\)</li><li>\(10-5x+3x-(4x+10-3y)\)</li><li>\(2x^3+(4x+10)-(2x-20-5x^3)\)</li><li>\(2x(x+2)-3x(x-2)\)</li><li>\(x-2(1+x)+3(1-x)-4(1+2x)\)</li></ol></div></div>
+<div class="uppg"><span class="nr">5</span><div><p>Vilket svar är rätt? Ringa in A, B eller C.</p><table class="val"><tr><td class="bokstav">a)</td><td class="lika">\(7x-(x-3y)=\)</td><td class="alt"><b class="altnr">A</b>\(6x+3y\)</td><td class="alt"><b class="altnr">B</b>\(6x-3y\)</td><td class="alt"><b class="altnr">C</b>\(8x-3y\)</td></tr><tr><td class="bokstav">b)</td><td class="lika">\(-2(a-4b)=\)</td><td class="alt"><b class="altnr">A</b>\(-2a-8b\)</td><td class="alt"><b class="altnr">B</b>\(2a+8b\)</td><td class="alt"><b class="altnr">C</b>\(-2a+8b\)</td></tr><tr><td class="bokstav">c)</td><td class="lika">\(3x(x-4)=\)</td><td class="alt"><b class="altnr">A</b>\(3x^2-4\)</td><td class="alt"><b class="altnr">B</b>\(3x^2-12x\)</td><td class="alt"><b class="altnr">C</b>\(3x^2-12\)</td></tr><tr><td class="bokstav">d)</td><td class="lika">\(6a+2a\cdot a=\)</td><td class="alt"><b class="altnr">A</b>\(6a+2a^2\)</td><td class="alt"><b class="altnr">B</b>\(8a^2\)</td><td class="alt"><b class="altnr">C</b>\(12a^2\)</td></tr><tr><td class="bokstav">e)</td><td class="lika">\(5y-(3y-z)=\)</td><td class="alt"><b class="altnr">A</b>\(2y-z\)</td><td class="alt"><b class="altnr">B</b>\(8y-z\)</td><td class="alt"><b class="altnr">C</b>\(2y+z\)</td></tr></table></div></div>
+
+<h2 class="del">B Multiplicera två parenteser</h2>
+<div class="uppg"><span class="nr">6</span><div><p>Förenkla så långt som möjligt med hjälp av <b>distributiva lagen</b>. Rita ut alla pilarna mellan termerna som ska multipliceras. Samla sedan lika termer: \(x^2\)-termer, \(x\)-termer och siffertermer.</p><ol class="delar sma k2"><li>\((x+3)(x+4)\). Rita en bild som förklarar.</li><li>\((4+x)(3x+8)\)</li><li>\(10+(x-1)(x-2)\)</li><li>\(15x+(2x-4)(3x-5)\)</li><li>\(19x+(3x-1)(7x-3)\)</li><li>\(4y^2+(7y-3)(8y+2)\)</li><li>\(bc+(a-b)(c+d)\)</li></ol></div></div>
+<div class="uppg"><span class="nr">7</span><div><p>Vad betyder ordet <i>distribuera</i>? Varför ska allt i den ena parentesen multipliceras med allt i den andra? Förklara med en bild.</p></div></div>
+</section>
+
+<section class="blad">
+<div class="uppg"><span class="nr">8</span><div><p>Kvadrater och konjugat. Förenkla.</p><ol class="delar sma k4"><li>\((x+3)^2\)</li><li>\((y+4)^2\)</li><li>\((x-3)^2\)</li><li>\((a+b)^2\)</li><li>\((a-b)^2\)</li><li>\((x-y)(x+y)\)</li><li>\((x+y)^2+(x-y)^2\)</li><li>Beräkna \(96\cdot 104\) med hjälp av f).</li></ol></div></div>
+
+<h2 class="del">C Minustecken framför multiplikation av parenteser</h2>
+<div class="uppg"><span class="nr">9</span><div><p>Skriv av minustecknet och sätt produkten i en egen parentes. Multiplicera, och byt sedan tecken på alla termer i parentesen. Förenkla så långt som möjligt.</p><ol class="delar sma k2"><li>\(8x^2-(2-5x)(4-3x)\)</li><li>\(10x^2-(3-4x)(2-3x)\)</li><li>\(x(x+1)-(x-2)(5-3x)\)</li><li>\((x+3)(x-3)-(2x+1)(5-3x)\)</li><li>\(3x(5y-x)-(x+y)(x-2y)-x(3x+y)\)</li><li>\((a+b)^2-2(a+b)(a-2b)\)</li><li>\(4a(a-4b)-(2a+b)(a-b)-3(a-b)^2\)</li></ol></div></div>
+
+<h2 class="del">D Tillämpning</h2>
+<div class="tvakol">
+<div class="uppg"><span class="nr">10</span><div><div class="figrad"><div class="text"><p>Figuren består av två kvadrater. Teckna ett uttryck för det färgade områdets <b class="bokst">a)</b>&nbsp;omkrets och <b class="bokst">b)</b>&nbsp;area. Förenkla så långt som möjligt.</p></div><svg class="fig" width="25mm" height="27.5mm" viewBox="-2 -7 34 38"><rect class="farg" x="0" y="0" width="28" height="28"/><rect class="vit" x="6" y="6" width="16" height="16"/><line class="matt" x1="0" y1="-2.5" x2="28" y2="-2.5"/><text x="14" y="-3.8" text-anchor="middle">x + <tspan class="tal">1</tspan></text><line class="matt" x1="22" y1="30.5" x2="28" y2="30.5"/><text class="tal" x="25" y="34.8" text-anchor="middle">3</text></svg></div></div></div>
+<div class="uppg"><span class="nr">11</span><div><div class="figrad"><div class="text"><p>Kvadraten har sidan \(3x+2y\). Teckna ett uttryck för kvadratens <b class="bokst">a)</b>&nbsp;omkrets och <b class="bokst">b)</b>&nbsp;area. Förenkla så långt som möjligt.</p></div><svg class="fig" width="20mm" height="21.5mm" viewBox="-2 -7 30 32"><rect class="farg" x="0" y="0" width="24" height="24"/><line class="matt" x1="0" y1="-2.5" x2="24" y2="-2.5"/><text x="12" y="-3.8" text-anchor="middle"><tspan class="tal">3</tspan>x + <tspan class="tal">2</tspan>y</text></svg></div></div></div>
+<div class="uppg"><span class="nr">12</span><div><div class="figrad"><div class="text"><p>Teckna ett uttryck för det färgade områdets <b class="bokst">a)</b>&nbsp;omkrets och <b class="bokst">b)</b>&nbsp;area. Förenkla så långt som möjligt.</p></div><svg class="fig" width="28mm" height="26.25mm" viewBox="-2 -7 54 39"><path class="gra" d="M0 0H36V8H44V26H0Z"/><rect class="streck" x="36" y="0" width="8" height="8"/><line class="matt" x1="0" y1="-2.5" x2="36" y2="-2.5"/><text x="18" y="-3.8" text-anchor="middle"><tspan class="tal">2</tspan>a</text><text x="40.0" y="-3.8" text-anchor="middle">b</text><text x="46" y="5.5">b</text><line class="matt" x1="46.5" y1="8" x2="46.5" y2="26"/><text x="48" y="18.5">a</text></svg></div></div></div>
+<div class="uppg"><span class="nr">13</span><div><div class="figrad"><div class="text"><p>Teckna ett uttryck för det färgade områdets <b class="bokst">a)</b>&nbsp;omkrets och <b class="bokst">b)</b>&nbsp;area. Förenkla så långt som möjligt.</p></div><svg class="fig" width="32mm" height="24.4mm" viewBox="-2 -2 46.0 33"><rect class="farg" x="0" y="0" width="36.0" height="24"/><rect class="vit" x="6" y="4.5" width="24.0" height="15.0"/><line class="matt" x1="18.0" y1="0" x2="18.0" y2="4.5"/><text x="19.2" y="3.65">a</text><line class="matt" x1="18.0" y1="19.5" x2="18.0" y2="24"/><text x="19.2" y="23.15">a</text><line class="matt" x1="0" y1="12.0" x2="6" y2="12.0"/><text x="3.0" y="10.8" text-anchor="middle">b</text><line class="matt" x1="30.0" y1="12.0" x2="36.0" y2="12.0"/><text x="33.0" y="10.8" text-anchor="middle">b</text><line class="matt" x1="0" y1="26.5" x2="36.0" y2="26.5"/><text x="18.0" y="30.6" text-anchor="middle"><tspan class="tal">8</tspan>a</text><line class="matt" x1="38.5" y1="0" x2="38.5" y2="24"/><text x="39.6" y="13.4"><tspan class="tal">4</tspan>b</text></svg></div></div></div>
+</div>
+<div class="uppg"><span class="nr">14</span><div><ol class="delar sma "><li>En rektangel har basen \(x\) cm och höjden 6 cm längre än basen. En kvadrat har sidan 5 cm längre än rektangelns bas. Hur stor är skillnaden mellan kvadratens och rektangelns omkrets?</li><li>Samma fråga när höjden är 8 cm och kvadratens sida 3 cm längre än basen.</li></ol></div></div>
+<div class="uppg"><span class="nr">15</span><div><div class="figrad"><div class="text"><ol class="delar sma tat"><li>Teckna ett uttryck för kubens volym och förenkla.</li><li>Rätblocket har bredden \(a+2\), djupet \(2a+1\) och höjden \(2a-2\). Teckna ett uttryck för dess begränsningsarea (alla sex sidor) och förenkla.</li></ol></div><svg class="fig" width="24mm" height="24mm" viewBox="-2 -6 34 34"><path class="kub2" d="M0 8L8 0H28L20 8Z"/><path class="kub3" d="M20 8L28 0V20L20 28Z"/><rect class="kub1" x="0" y="8" width="20" height="20"/><text x="14.0" y="-1.6" text-anchor="middle">(a + <tspan class="tal">2</tspan>)</text><text x="29.4" y="15.4"></text></svg><svg class="fig" width="48mm" height="24mm" viewBox="-14 -6 68 32"><path class="kub2" d="M0 9L10 0H36L26 9Z"/><path class="kub3" d="M26 9L36 0V12L26 21Z"/><rect class="kub1" x="0" y="9" width="26" height="12"/><text x="18.0" y="-1.6" text-anchor="middle">(a + <tspan class="tal">2</tspan>)</text><text x="37.4" y="11.9">(<tspan class="tal">2</tspan>a − <tspan class="tal">2</tspan>)</text><text x="3.8" y="3.9" text-anchor="end">(<tspan class="tal">2</tspan>a + <tspan class="tal">1</tspan>)</text></svg></div></div></div>
+
+<h2 class="del">E Utmaningar</h2>
+<div class="uppg"><span class="nr">16</span><div><ol class="delar sma k2"><li>Förenkla \((a+b)^3\).</li><li>Förenkla \((a+b)^4\).</li><li>Vilket heltal är \((\sqrt6+\sqrt{24})^2\)?</li><li>Beräkna \(2^5(2+5^5)\) med distributiva lagen och utan miniräknare.</li></ol></div></div>
+<div class="uppg"><span class="nr">17</span><div><p>Hitta på egna uppgifter.</p><ol class="delar sma k2"><li>Ett uttryck som man förenklar med distributiva lagen och där svaret blir \(9x^2-16\).</li><li>Ett uttryck med ett minustecken framför en multiplikation av parenteser, där svaret blir \(a^2+3b^2\).</li></ol></div></div>
+<div class="uppg"><span class="nr">★</span><div><p><b>Extra.</b> Multiplicera fyra heltal som följer på varandra och lägg till 1, till exempel \(1\cdot 2\cdot 3\cdot 4+1=25\). Pröva med några andra tal. Vad lägger du märke till? Bevisa det med algebra.</p></div></div>
+</section>
+
+<!-- ============ Facit ============ -->
+<section class="blad facit">
+<div class="facitrubrik"><h2>Facit – Distributiva lagen</h2><span>Svar och lösningar</span></div>
+<h2 class="del">A Förenkla och multiplicera in</h2>
+<div class="los"><span class="nr">1</span><div><ol class="delar sma k3"><li><span class="sv">\(3b\)</span></li><li><span class="sv">\(9x\)</span></li><li><span class="sv">\(3x+4y\)</span></li><li><span class="sv">\(20x^2\)</span></li><li><span class="sv">\(21xy\)</span></li><li><span class="sv">\(3a-3b\)</span></li><li><span class="sv">\(7ab\)</span></li><li><span class="sv">\(7y^2\)</span></li><li>\(6xy+xy=\)<span class="sv">\(7xy\)</span></li><li><span class="sv">\(x+3y\)</span></li><li><span class="sv">går inte</span> (\(xy\) och \(x\) är olika slags termer)</li><li><span class="sv">går inte</span> (\(a^2\) och \(a\))</li></ol></div></div>
+<div class="los"><span class="nr">2</span><div><ol class="delar sma k3"><li>\(3\cdot 10+3\cdot 4=30+12=\)<span class="sv">\(42\)</span></li><li>\(400+320+12=\)<span class="sv">\(732\)</span></li><li>\(4000+800+200+12=\)<span class="sv">\(5012\)</span></li><li>\(10\cdot 10+10\cdot 4+2\cdot 10+2\cdot 4=100+40+20+8=\)<span class="sv">\(168\)</span>, 4 multiplikationer</li><li>\((10+3)(10+5)=100+50+30+15=\)<span class="sv">\(195\)</span></li><li>\((30+2)(100+40+3)=3000+1200+90+200+80+6=\)<span class="sv">\(4576\)</span>, 6 multiplikationer</li><li>\(20\cdot 48+3\cdot 48=960+144\) eller \(23\cdot 50-23\cdot 2=1150-46\): <span class="sv">\(1104\)</span></li></ol></div></div>
+<div class="los"><span class="nr">3</span><div><ol class="delar sma k4"><li><span class="sv">\(4x+24\)</span></li><li><span class="sv">\(21-7y\)</span></li><li><span class="sv">\(10a+15\)</span></li><li><span class="sv">\(3x^2-12x\)</span></li><li><span class="sv">\(-2a+10b\)</span></li><li><span class="sv">\(-4y^2+8y\)</span></li><li><span class="sv">\(6yz-3xz\)</span></li></ol></div></div>
+<div class="los"><span class="nr">4</span><div><ol class="delar sma k2"><li>\(2-3+2x-4y=\)<span class="sv">\(2x-4y-1\)</span></li><li>\(12y-10y-35=\)<span class="sv">\(2y-35\)</span></li><li>\(10-5x+3x-4x-10+3y=\)<span class="sv">\(3y-6x\)</span></li><li>\(2x^3+4x+10-2x+20+5x^3=\)<span class="sv">\(7x^3+2x+30\)</span></li><li>\(2x^2+4x-3x^2+6x=\)<span class="sv">\(10x-x^2\)</span></li><li>\(x-2-2x+3-3x-4-8x=\)<span class="sv">\(-12x-3\)</span></li></ol></div></div>
+<div class="los"><span class="nr">5</span><div><ol class="delar sma k4"><li><span class="sv">A: \(6x+3y\)</span></li><li><span class="sv">C: \(-2a+8b\)</span></li><li><span class="sv">B: \(3x^2-12x\)</span></li><li><span class="sv">A: \(6a+2a^2\)</span></li><li><span class="sv">C: \(2y+z\)</span></li></ol></div></div>
+<h2 class="del">B Multiplicera två parenteser</h2>
+<div class="los"><span class="nr">6</span><div><ol class="delar sma k2"><li>\(x^2+4x+3x+12=\)<span class="sv">\(x^2+7x+12\)</span></li><li>\(12x+32+3x^2+8x=\)<span class="sv">\(3x^2+20x+32\)</span></li><li>\(10+x^2-2x-x+2=\)<span class="sv">\(x^2-3x+12\)</span></li><li>\(15x+6x^2-10x-12x+20=\)<span class="sv">\(6x^2-7x+20\)</span></li><li>\(19x+21x^2-9x-7x+3=\)<span class="sv">\(21x^2+3x+3\)</span></li><li>\(4y^2+56y^2+14y-24y-6=\)<span class="sv">\(60y^2-10y-6\)</span></li><li>\(bc+ac+ad-bc-bd=\)<span class="sv">\(ac+ad-bd\)</span></li></ol></div></div>
+<div class="los"><span class="nr">7</span><div><p>Att distribuera betyder att dela ut. Faktorn utanför parentesen delas ut till varje term inuti, så att alla termer multipliceras. En rektangel med sidorna \((a+b)\) och \((c+d)\) består av fyra delar, \(ac\), \(ad\), \(bc\) och \(bd\), och arean är summan av alla fyra: \((a+b)(c+d)=ac+ad+bc+bd\).</p></div></div>
+<div class="los"><span class="nr">8</span><div><ol class="delar sma k4"><li><span class="sv">\(x^2+6x+9\)</span></li><li><span class="sv">\(y^2+8y+16\)</span></li><li><span class="sv">\(x^2-6x+9\)</span></li><li><span class="sv">\(a^2+2ab+b^2\)</span></li><li><span class="sv">\(a^2-2ab+b^2\)</span></li><li><span class="sv">\(x^2-y^2\)</span></li><li><span class="sv">\(2x^2+2y^2\)</span></li><li>\((100-4)(100+4)=100^2-4^2=\)<span class="sv">\(9984\)</span></li></ol></div></div>
+<h2 class="del">C Minustecken framför multiplikation av parenteser</h2>
+<div class="los"><span class="nr">9</span><div><ol class="delar sma k2"><li>\(8x^2-(8-26x+15x^2)=\)<span class="sv">\(-7x^2+26x-8\)</span></li><li>\(10x^2-(6-17x+12x^2)=\)<span class="sv">\(-2x^2+17x-6\)</span></li><li>\(x^2+x-(-3x^2+11x-10)=\)<span class="sv">\(4x^2-10x+10\)</span></li><li>\(x^2-9-(-6x^2+7x+5)=\)<span class="sv">\(7x^2-7x-14\)</span></li><li>\(15xy-3x^2-(x^2-xy-2y^2)-3x^2-xy=\)<span class="sv">\(-7x^2+15xy+2y^2\)</span></li><li>\(a^2+2ab+b^2-(2a^2-2ab-4b^2)=\)<span class="sv">\(-a^2+4ab+5b^2\)</span></li><li>\(4a^2-16ab-(2a^2-ab-b^2)-(3a^2-6ab+3b^2)=\)<span class="sv">\(-a^2-9ab-2b^2\)</span></li></ol></div></div>
+<h2 class="del">D Tillämpning</h2>
+<div class="los"><span class="nr">10</span><div><p>Den lilla kvadraten har sidan \(x+1-2\cdot 3=x-5\).</p><p>a) Det färgade området har två kanter, den yttre och den inre: \(4(x+1)+4(x-5)=4x+4+4x-20=\) <span class="sv">\(8x-16\)</span></p><p>b) \((x+1)^2-(x-5)^2=x^2+2x+1-(x^2-10x+25)=\) <span class="sv">\(12x-24\)</span></p></div></div>
+<div class="los"><span class="nr">11</span><div><p>a) \(4(3x+2y)=\) <span class="sv">\(12x+8y\)</span> &nbsp; b) \((3x+2y)^2=\) <span class="sv">\(9x^2+12xy+4y^2\)</span></p></div></div>
+<div class="los"><span class="nr">12</span><div><p>a) Kanterna runt hörnet är lika långa som de kanter som saknas, så omkretsen är som hela rektangelns: \(2(2a+b)+2(a+b)=4a+2b+2a+2b=\) <span class="sv">\(6a+4b\)</span></p><p>b) Hela rektangeln minus hörnet: \((2a+b)(a+b)-b^2=2a^2+2ab+ab+b^2-b^2=\) <span class="sv">\(2a^2+3ab\)</span></p></div></div>
+<div class="los"><span class="nr">13</span><div><p>Den vita rektangeln har sidorna \(8a-2b\) och \(4b-2a\).</p><p>a) Det färgade området har två kanter, den yttre och den inre: \(2(8a+4b)+2(8a-2b+4b-2a)=16a+8b+2(6a+2b)=\) <span class="sv">\(28a+12b\)</span></p><p>b) \(8a\cdot 4b-(8a-2b)(4b-2a)=32ab-(32ab-16a^2-8b^2+4ab)=\) <span class="sv">\(16a^2-4ab+8b^2\)</span></p></div></div>
+<div class="los"><span class="nr">14</span><div><p>a) Kvadraten: \(4(x+5)=4x+20\). Rektangeln: \(2x+2(x+6)=4x+12\). <span class="sv">Kvadratens omkrets är 8 cm större.</span></p><p>b) Kvadraten: \(4(x+3)=4x+12\). Rektangeln: \(2x+2(x+8)=4x+16\). <span class="sv">Rektangelns omkrets är 4 cm större.</span></p></div></div>
+<div class="los"><span class="nr">15</span><div><p>a) \((a+2)^3=(a+2)(a^2+4a+4)=\) <span class="sv">\(a^3+6a^2+12a+8\)</span></p><p>b) Botten och lock är \((a+2)(2a+1)\), framsida och baksida \((a+2)(2a-2)\) och de två andra sidorna \((2a+1)(2a-2)\): \(2\big((2a^2+5a+2)+(2a^2+2a-4)+(4a^2-2a-2)\big)=2(8a^2+5a-4)=\) <span class="sv">\(16a^2+10a-8\)</span></p></div></div>
+<h2 class="del">E Utmaningar</h2>
+<div class="los"><span class="nr">16</span><div><ol class="delar sma k2"><li><span class="sv">\(a^3+3a^2b+3ab^2+b^3\)</span></li><li><span class="sv">\(a^4+4a^3b+6a^2b^2+4ab^3+b^4\)</span></li><li>\(6+2\sqrt6\sqrt{24}+24=6+2\cdot 12+24=\)<span class="sv">\(54\)</span></li><li>\(2^5\cdot 2+2^5\cdot 5^5=64+10^5=\)<span class="sv">\(100\,064\)</span></li></ol></div></div>
+<div class="los"><span class="nr">17</span><div><p>a) Till exempel \((3x+4)(3x-4)=9x^2-12x+12x-16=9x^2-16\). &nbsp; b) Till exempel \(2a^2+2b^2-(a-b)(a+b)=2a^2+2b^2-a^2+b^2=a^2+3b^2\).</p></div></div>
+<div class="los"><span class="nr">★</span><div><p>Svaret blir alltid en kvadrat: \(1\cdot 2\cdot 3\cdot 4+1=25=5^2\), \(2\cdot 3\cdot 4\cdot 5+1=121=11^2\) och \(3\cdot 4\cdot 5\cdot 6+1=361=19^2\).</p><p>Bevis: kalla talen \(n\), \(n+1\), \(n+2\) och \(n+3\). Para ihop det första med det sista och de två mittersta: \(n(n+3)=n^2+3n\) och \((n+1)(n+2)=n^2+3n+2\). Med \(t=n^2+3n\) blir \(n(n+1)(n+2)(n+3)+1=t(t+2)+1=t^2+2t+1=(t+1)^2=(n^2+3n+1)^2\), alltså alltid en kvadrat.</p></div></div>
+</section>
+
+<script>
+// Matematiken: KaTeX ritar allt mellan \( \) och \[ \] (vänsterställt).
+renderMathInElement(document.body, { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }],
+  fleqn: true, throwOnError: false });
+</script>
+</body>
+</html>

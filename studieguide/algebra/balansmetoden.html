@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balansmetoden – arbetsblad</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<style>
+  /* Sidorna flödar fritt: sidhuvud och sidnummer står i sidmarginalen, utom på första sidan. */
+  @page {
+    size: A4; margin: 15mm 15mm 12mm 15mm;
+    @top-left { content: "Balansmetoden · Arbetsblad"; font: 9pt Arial, sans-serif; color: #555; vertical-align: bottom; padding-bottom: 3mm; }
+    @top-right { content: "Sida " counter(page); font: 9pt Arial, sans-serif; color: #555; vertical-align: bottom; padding-bottom: 3mm; }
+  }
+  @page :first { @top-left { content: none; } @top-right { content: none; } }
+  * { box-sizing: border-box; }
+  html { background: #e9e9ec; }
+  body {
+    margin: 0;
+    font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+    font-size: 10pt;
+    line-height: 1.3;
+    color: #161616;
+    background: #e9e9ec;
+  }
+  .blad {
+    width: 180mm;
+    margin: 10mm auto;
+    background: #fff;
+    box-shadow: 0 0 0 12mm #fff, 0 2px 14mm rgba(0,0,0,.18);
+  }
+  .blad + .blad { margin-top: 34mm; }
+  @media print {
+    html, body { background: #fff; }
+    .blad { margin: 0; box-shadow: none; }
+    .blad + .blad { margin-top: 0; break-before: page; }
+  }
+  .katex { font-size: 1.06em; }
+  .katex-display { margin: 1mm 0; }
+  .katex-display.fleqn > .katex { padding-left: 4mm; }
+
+  /* Första sidan */
+  .topp { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 3mm; }
+  h1 { font-size: 23pt; font-weight: 700; letter-spacing: -0.3px; margin: 0; line-height: 1.1; }
+  .underrubrik { font-size: 13pt; color: #1f4e8c; font-weight: 700; margin-top: 1mm; }
+  .namn { font-size: 11pt; padding-bottom: 1mm; }
+  .svarslinje { display: inline-block; min-width: 48mm; border-bottom: 1.2px solid #161616; margin-left: 1.5mm; transform: translateY(-1mm); }
+  .intro { margin: 0 0 2mm 0; color: #333; font-size: 10pt; }
+
+  /* Delar, exempel och övningar */
+  h2.del {
+    font-size: 13pt; color: #1f4e8c;
+    border-bottom: 2px solid #1f4e8c;
+    margin: 4mm 0 2mm 0; padding-bottom: 0.6mm;
+    break-after: avoid;
+  }
+  .intro + .start h2.del { margin-top: 1mm; }
+  h3 { font-size: 11pt; margin: 3mm 0 1.2mm 0; break-after: avoid; }
+  p { margin: 0 0 1.2mm 0; }
+  .ex { margin: 0 0 2mm 0; break-inside: avoid; }
+  .start { break-inside: avoid; }
+  .hel { break-inside: avoid; }
+  .hall-ihop { break-after: avoid; }
+  .ex > p { margin: 0 0 0.8mm 0; }
+  .exnr { font-weight: 700; color: #1f4e8c; margin-right: 1.5mm; }
+  ul.punkter { margin: 0.5mm 0 1mm 0; padding-left: 6mm; }
+  ol.delar { list-style: none; counter-reset: del; margin: 0.8mm 0 1.5mm 0; padding: 0 0 0 7mm; }
+  ol.delar > li { counter-increment: del; position: relative; margin: 0 0 0.8mm 0; break-inside: avoid; }
+  ol.delar > li::before { content: counter(del, lower-alpha) ")"; position: absolute; left: -6.5mm; font-weight: 700; color: #1f4e8c; }
+  ol.delar.tva { columns: 2; column-gap: 8mm; }
+  ol.delar.tre { columns: 3; column-gap: 6mm; }
+  ol.delar.fyra { columns: 4; column-gap: 5mm; }
+  ol.delar.fem { columns: 5; column-gap: 4mm; }
+  ol.delar.sex { columns: 6; column-gap: 3mm; }
+  .mer { font-size: 9.5pt; color: #444; margin-top: 1.5mm; }
+  .kalla { font-size: 8.5pt; color: #666; }
+
+  /* Begreppen överst: tre rutor i rad */
+  .begrepp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; margin: 1.5mm 0 0.5mm 0; font-size: 8.8pt; line-height: 1.25; break-inside: avoid; }
+  .begrepp > div { border: 1.2px solid #1f4e8c; border-radius: 1.5mm; padding: 1.5mm 2.5mm; }
+  .begrepp b:first-child { color: #1f4e8c; font-size: 10pt; }
+
+  /* Info och tips: en grå ruta med kryssrutor */
+  .tips {
+    background: #f2f2f2; border-radius: 1.5mm;
+    padding: 2mm 4mm 2mm 4mm; margin: 2.5mm 0 1mm 0;
+    break-inside: avoid;
+  }
+  .tips h3 { margin: 0 0 1.2mm 0; }
+  ul.check { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 8mm; }
+  ul.check li { position: relative; padding-left: 6mm; margin: 0 0 1.2mm 0; break-inside: avoid; }
+  ul.check li::before {
+    content: ""; position: absolute; left: 0; top: 0.6mm;
+    width: 3.2mm; height: 3.2mm; border: 1.2px solid #333; border-radius: 0.5mm; background: #fff;
+  }
+  ul.check ul.check { columns: 1; margin-top: 0.8mm; }
+  ul.check ul.check li { margin-bottom: 0.6mm; }
+  ul.check.en { columns: 1; }
+
+  /* Facit */
+  .facitrubrik {
+    display: flex; justify-content: space-between; align-items: baseline;
+    border-bottom: 2.5px solid #1f4e8c;
+    padding-bottom: 1.2mm; margin-bottom: 1mm;
+  }
+  .facitrubrik h2 { margin: 0; font-size: 17pt; color: #1f4e8c; }
+  .facitrubrik span { font-size: 10pt; color: #555; }
+  .facit { font-size: 8.5pt; line-height: 1.22; }
+  .facit h2.del { font-size: 10pt; margin: 1mm 0 0 0; padding-bottom: 0.3mm; }
+  .facit h3 { font-size: 10pt; margin: 2mm 0 0 0; }
+  .facitinfo { font-size: 9pt; color: #444; margin: 1.5mm 0 0 0; }
+  .los { display: grid; grid-template-columns: 11mm 1fr; padding: 1.5mm 0; border-bottom: 1px solid #e1e6ef; break-inside: avoid; }
+  .los p { margin: 0 0 0.8mm 0; }
+  .los p:last-child { margin-bottom: 0; }
+  .los .nr { font-weight: 700; color: #1f4e8c; }
+  .los .katex-display.fleqn > .katex { padding-left: 2mm; }
+  .sv { color: #1f4e8c; font-weight: 700; }
+  .ok { color: #2d6a2d; font-weight: 700; }
+  .svarlista { columns: 2; column-gap: 8mm; padding: 1.5mm 0; }
+  .svarlista.tre { columns: 3; column-gap: 6mm; }
+  .svarlista.fyra { columns: 4; column-gap: 5mm; }
+  .svarlista.fem { columns: 5; column-gap: 4mm; }
+  .svarlista.sex { columns: 6; column-gap: 4mm; }
+  .svarlista.tva { columns: 2; }
+  .facit .svarlista { padding: 0.6mm 0; }
+  .facit .svarlista > div { padding: 0.4mm 0; }
+  .svarlista > div { break-inside: avoid; padding: 0.6mm 0; }
+  .svarlista .nr { display: inline-block; width: 7mm; font-weight: 700; color: #1f4e8c; }
+  .larare { font-size: 9pt; background: #f6f6f6; border-radius: 1mm; padding: 1mm 2.5mm; margin-top: 1mm; }
+
+  /* Bubbeldiagram */
+  svg.bubblor { display: block; margin: 1.5mm 0 1mm 0; }
+  svg.bubblor rect { fill: #eef3fa; stroke: #1f4e8c; stroke-width: 0.35; }
+  svg.bubblor line { stroke: #1f4e8c; stroke-width: 0.35; }
+  svg.bubblor text { font-family: Arial, sans-serif; font-size: 3.4px; text-anchor: middle; dominant-baseline: central; fill: #161616; }
+  svg.bubblor text.steg { font-size: 3px; dominant-baseline: auto; fill: #1f4e8c; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<section class="blad">
+<div class="topp"><div><h1>Balansmetoden</h1><div class="underrubrik">Algebra · Arbetsblad</div></div><div class="namn">Namn:<span class="svarslinje"></span></div></div>
+<p class="intro">Räkna i räknehäftet. Lös med balansmetoden och redovisa enligt checklistan. Svara med ord när uppgiften är en text. Facit står på sista sidan.</p>
+
+<div class="begrepp">
+<div><b>Variabel</b><br>En bokstav, till exempel \(x\), som står för ett tal som vi inte vet eller som kan variera.</div>
+<div><b>Uttryck</b><br>Tal, variabler och räknesätt <b>utan</b> likhetstecken, till exempel \(3x+5\). Ett uttryck kan förenklas eller beräknas, men inte lösas.</div>
+<div><b>Ekvation</b><br>Två uttryck med ett likhetstecken emellan, till exempel \(3x+5=20\). Att lösa ekvationen är att hitta det \(x\) som gör VL lika med HL: här \(x=5\).</div>
+</div>
+
+<div class="tips"><h3>Checklista för balansmetoden</h3>
+<ul class="check">
+<li>En ekvation per rad.</li>
+<li>Likhetstecknen under varandra.</li>
+<li>Redovisa att du gör samma sak i båda leden.</li>
+<li>Pröva i den ursprungliga ekvationen: räkna ut VL och HL var för sig.</li>
+</ul></div>
+
+<!-- ============ Del 1 ============ -->
+<div class="hel"><div class="start"><h2 class="del">1 Ekvationer med en variabel</h2>
+<p>Lös ekvationerna och pröva.</p></div>
+<ol class="delar tre">
+<li>\(x+7=12\)</li>
+<li>\(4x=28\)</li>
+<li>\(20-x=13\)</li>
+<li>\(3x-5=16\)</li>
+<li>\(38=5z-2\)</li>
+<li>\(0{,}2x=7\)</li>
+<li>\(4x=10\)</li>
+<li>\(x+3x+5=29\)</li>
+<li>\(5x+9=-6\)</li>
+<li>\(20-3y=5\)</li>
+<li>\(25+2y=7y+10\)</li>
+<li>\(4x+1=7x-11\)</li>
+<li>\(4x+1=10x+13\)</li>
+<li>\(7-2x=3x+22\)</li>
+<li>\(5x+2x-4=x+8+4x\)</li>
+<li>\(5x+3=2x+3\)</li>
+</ol></div>
+
+<!-- ============ Del 2 ============ -->
+<div class="hel"><div class="start"><h2 class="del">2 Ekvationer med nämnare</h2>
+<p>Lös ekvationerna och pröva. Står \(x\) i en nämnare, multiplicera båda leden med nämnaren.</p></div>
+<ol class="delar fyra">
+<li>\(\dfrac{x}{3}=6\)</li>
+<li>\(\dfrac{x}{4}+3=9\)</li>
+<li>\(\dfrac{2x}{3}-1=7\)</li>
+<li>\(\dfrac{x+5}{3}=4\)</li>
+<li>\(\dfrac{36}{x}=4\)</li>
+<li>\(\dfrac{30}{x+2}=5\)</li>
+<li>\(\dfrac{x}{6}=\dfrac{10}{4}\)</li>
+<li>\(\dfrac{x}{4}+\dfrac{x}{6}=5\)</li>
+<li>\(\dfrac{x-3}{x}=\dfrac{2}{5}\)</li>
+<li>\(\dfrac{x+1}{2}+\dfrac{x+3}{4}=5\)</li>
+</ol></div>
+
+<!-- ============ Del 3 ============ -->
+<div class="start"><h2 class="del">3 Distributiva lagen i ekvationer</h2>
+<p>Multiplicera in först. Lös och pröva.</p></div>
+<ol class="delar tva">
+<li>\(3(y-6)=24\)</li>
+<li>\(2(x+5)=3x+4\)</li>
+<li>\((3y+4)-(y-6)=20\)</li>
+<li>\(27-(12-2x)=96-x\)</li>
+<li>\(13-3(z+1)=z-10\)</li>
+<li>\(4(y-7)-(y+5)=2(1-y)\)</li>
+<li>\(5(2x-1)-3(x+2)=2(x+7)\)</li>
+<li>\(6-0{,}4x=13-(0{,}9x+2)\)</li>
+<li>\(2x(x+3)-28=(x-2)(x+4)+x^2\)</li>
+<li>\(x(x+4)-(x-2)(x+3)=21\)</li>
+<li style="column-span: all">Hitta på en egen ekvation där man måste använda distributiva lagen och där svaret är \(y=-2\). Lös den och pröva.</li>
+</ol>
+
+
+<!-- ============ Del 4 ============ -->
+<div class="hel"><div class="start"><h2 class="del">4 Ekvationer med potenser</h2>
+<p>Lös ekvationerna och pröva <b>alla</b> svar. Skriv svaren som \(x_1\) och \(x_2\) när det finns två.</p></div>
+<ol class="delar fem">
+<li>\(x^2=49\)</li>
+<li>\(2x^2=18\)</li>
+<li>\(x^2-40=9\)</li>
+<li>\(5x^2-3=42\)</li>
+<li>\(\dfrac{x^2}{4}+3=12\)</li>
+<li>\(10-x^2=-6\)</li>
+<li>\(2x^2=20\)</li>
+<li>\(x^2+9=9\)</li>
+<li>\(x^2=-1\)</li>
+<li>\(x^3=27\)</li>
+</ol></div>
+
+<!-- ============ Del 5 ============ -->
+<div class="start"><h2 class="del">5 Lös ut en variabel ur en formel</h2>
+<p>Lös ut bokstaven med balansmetoden, så att du får en ny formel. Använd sedan formeln.</p></div>
+<ol class="delar">
+<li>Rektangelns area är \(A=b\cdot h\). Lös ut \(h\). Beräkna \(h\) när \(A=48\) cm² och \(b=8\) cm.</li>
+<li>Triangelns area är \(A=\dfrac{b\cdot h}{2}\). Lös ut \(b\). Beräkna \(b\) när \(A=35\) cm² och \(h=10\) cm.</li>
+<li>Medelhastigheten är \(v=\dfrac{s}{t}\). Lös ut \(s\) och sedan \(t\). Beräkna \(t\) när \(s=210\) km och \(v=70\) km/h.</li>
+<li>\(F=1{,}8C+32\) räknar om grader Celsius till Fahrenheit. Lös ut \(C\). Hur många °C är 50 °F?</li>
+<li>Rektangelns omkrets är \(O=2b+2h\). Lös ut \(b\). Beräkna \(b\) när \(O=30\) cm och \(h=6\) cm.</li>
+<li>Parallelltrapetsens area är \(A=\dfrac{(a+b)\cdot h}{2}\). Lös ut \(h\). Beräkna \(h\) när \(A=45\) cm², \(a=4\) cm och \(b=6\) cm.</li>
+<li>En rät linje har ekvationen \(y=kx+m\). Lös ut \(x\). Beräkna \(x\) när \(y=17\), \(k=3\) och \(m=2\).</li>
+<li>\(C=\dfrac{5(F-32)}{9}\) räknar om grader Fahrenheit till Celsius. Lös ut \(F\). Hur många °F är \(-40\) °C?</li>
+</ol>
+
+<!-- ============ Del 6 ============ -->
+<div class="hel"><div class="start"><h2 class="del">6 Från text till ekvation</h2>
+<p>Teckna ett uttryck för</p></div>
+<ol class="delar tre">
+<li>5 mer än \(x\)</li>
+<li>hälften av \(x\)</li>
+<li>\(x\) minskat med 3 och sedan multiplicerat med 4</li>
+<li>20 % mer än \(x\)</li>
+<li>summan av tre heltal i rad, där det minsta är \(x\)</li>
+<li>30 % mindre än \(x\)</li>
+</ol></div>
+<p class="hall-ihop">Ställ upp en ekvation, lös den, pröva och svara med ord.</p>
+<ol class="delar" style="counter-reset: del 6">
+<li>Tre gånger ett tal plus 7 är 40. Vilket är talet?</li>
+<li>Ett tal minskas med 4, och resultatet multipliceras med 5. Det blir lika mycket som talet gånger 3. Vilket är talet?</li>
+<li>En tredjedel av ett tal plus hälften av talet är 10. Vilket är talet?</li>
+<li>Omar är 3 år äldre än Lisa. Tillsammans är de 29 år. Hur gamla är Lisa och Omar?</li>
+<li>Ali köper tre likadana böcker och en kalender för 49 kr. Han betalar 169 kr. Vad kostar en bok?</li>
+<li>Sara lägger en fjärdedel av sina pengar på en konsertbiljett och 45 kr på mat. Då har hon gjort av med 80 kr. Hur mycket pengar hade hon från början?</li>
+<li>Ett tal är dubbelt så stort som ett annat tal. Lägger man till 9 till det mindre talet och drar bort 3 från det större blir det lika mycket. Vilka är talen?</li>
+<li>Två tal förhåller sig som 3 : 5, och summan av talen är 64. Vilka är talen?</li>
+<li>En rektangel är 5 cm längre än den är bred. Omkretsen är 46 cm. Hur bred och hur lång är rektangeln?</li>
+<li>I en triangel är den andra vinkeln dubbelt så stor som den första, och den tredje vinkeln är 20° större än den första. Vinkelsumman i en triangel är 180°. Hur stora är vinklarna?</li>
+<li>20 personer går på bio. Ett barn betalar 30 kr och en vuxen 45 kr, och tillsammans betalar de 720 kr. Hur många barn och hur många vuxna är det? Om \(x\) är barn, hur många är då vuxna?</li>
+<li>Summan av tre heltal som följer på varandra är 81. Vilka är talen?</li>
+</ol>
+
+<!-- ============ Del 7 ============ -->
+<div class="hel"><div class="start"><h2 class="del">7 Åldersuppgifter</h2>
+<p>Kalles ålder är \(K\) år och Lovisas ålder är \(L\) år. Vad betyder likheterna? Skriv med ord.</p></div>
+<ol class="delar tre">
+<li>\(K=L\)</li>
+<li>\(2K=L\)</li>
+<li>\(K=\dfrac{L}{2}\)</li>
+<li>\(L=\dfrac{K}{2}\)</li>
+<li>\(3(K-3)=L-3\)</li>
+<li>\(K+5=3(L+5)\)</li>
+</ol></div>
+<ol class="delar" style="counter-reset: del 6">
+<li>När min pappa var 83 år var jag 39 år. I dag är han dubbelt så gammal som jag. Hur gammal är jag i dag?</li>
+<li>När min mamma var 42 år var jag 12 år. I dag är hon tre gånger så gammal som jag. Hur gammal är jag i dag?</li>
+<li>När jag var 8 år var min syster en fjärdedel så gammal som jag. I dag är jag 40 år. Hur gammal är min syster i dag?</li>
+<li>För två år sedan var Janas mamma fyra gånger så gammal som Jana. Om tre år kommer Janas mamma att vara tre gånger så gammal som Jana. Hur gammal var Janas mamma när Jana föddes?</li>
+<li>För tre år sedan var Elias pappa fem gånger så gammal som Elias. Om fyra år kommer Elias pappa att vara tre gånger så gammal som Elias. Hur gammal var Elias pappa när Elias föddes?</li>
+<li>För fem år sedan var Almas storebror tre gånger så gammal som Alma. Om två år kommer han att vara dubbelt så gammal som Alma. Hur gammal var Almas storebror när Alma föddes?</li>
+<li>Julie och hennes döttrar Megan och Zoey fyller år samma dag. I dag är Julie 32 år, Megan 4 år och Zoey 1 år. Hur gammal är Julie när hennes ålder är summan av Megans och Zoeys åldrar? <span class="kalla">(UK Junior Mathematical Olympiad 2016)</span></li>
+</ol>
+
+<!-- ============ Del 8 ============ -->
+<div class="start"><h2 class="del">8 Procent och förändringsfaktor</h2>
+<p>Ställ upp en ekvation med förändringsfaktorer, lös den, pröva och svara med ord.</p></div>
+<ol class="delar">
+<li>Ett pris sänks med 20 % och blir 640 kr. Vad var priset före sänkningen?</li>
+<li>Ett par skor sänks med 15 %. Sänkningen är 30 kr. Vad kostade skorna före sänkningen?</li>
+<li>35 % av eleverna på en skola går i årskurs 9. Det är 140 elever. Hur många elever går på skolan?</li>
+<li>I en fotbollsklubb är 25 % av medlemmarna yngre än 12 år, och 150 medlemmar är 12 år eller äldre. Hur många medlemmar har klubben?</li>
+<li>Folkmängden i en kommun ökade med 3 % till 46 350 personer. Hur stor var folkmängden året innan?</li>
+<li>Priset på en bärbar högtalare höjdes först med 20 % och sänktes sedan med 400 kr. Slutpriset blev 656 kr. Vilket var startpriset?</li>
+<li>Ett pris ökar först med 300 kr och minskar sedan med 20 %. Då är slutpriset 10 % större än startpriset. Vilket är slutpriset?</li>
+<li>En aktie ökade i pris med 30 % det första året och med 50 % det andra året. Slutpriset blev 8 424 kr. Vad kostade aktien från början?</li>
+<li>En familj med två vuxna och tre ungdomar besöker badhuset Vattenlandet. Vuxna betalar fullt pris, och ungdomar får 30 % rabatt på det priset. Tillsammans betalar alla fem 1 025 kr. Vad kostar en biljett för en vuxen? <span class="kalla">(Ur ett nationellt prov)</span></li>
+<li>Ett parti ökade sitt väljarstöd med 4 procentenheter från valet 2014 till valet 2018 och med 20 % från 2018 till 2022. Från 2014 till 2022 var ökningen 80 %. Hur många procent av rösterna fick partiet i de tre valen?</li>
+</ol>
+
+<!-- ============ Del 9 ============ -->
+<div class="hel"><div class="start"><h2 class="del">9 Utmaningar</h2>
+<p>Svårare problem i stil med de brittiska matematiktävlingarna UKMT. Inför en variabel och ställ upp en ekvation.</p></div>
+<ol class="delar">
+<li>Ett pris höjs med 25 %. Med hur många procent måste det nya priset sänkas för att bli som förut?</li>
+<li>I en fruktskål är förhållandet mellan päron och bananer 2 : 5. Tar man bort två päron blir det 1 : 3. Hur många bananer finns det?</li>
+<li>Ella och Sam singlar slant 40 gånger. Vid krona ger Ella Sam 3 godisbitar, vid klave ger Sam Ella 5. Efter 40 kast har båda lika många som från början. Hur många gånger blev det klave?</li>
+<li>Två städer ligger 390 km isär. Ali kör från den ena kl. 08.00 i 80 km/h och Bea från den andra kl. 09.30 i 100 km/h på samma väg. När möts de?</li>
+<li>Står Lina på ett bord och Mo på golvet ser Lina 70 cm längre ut än Mo. Står Mo på bordet och Lina på golvet ser Mo 110 cm längre ut än Lina. Hur högt är bordet?</li>
+<li>En familj består av mamma, pappa och två barn. I dag är summan av deras åldrar 74 år, och för fem år sedan var den 56 år. Hur gammal är det yngsta barnet?</li>
+<li>Ett tåg kör med jämn fart. Det tar 15 sekunder för tåget att passera en stolpe och 45 sekunder att köra helt igenom en 900 m lång tunnel. Hur långt är tåget?</li>
+<li>Kran A fyller ett badkar på 6 minuter och kran B på 3 minuter. Avloppet tömmer ett fullt badkar på 12 minuter. Hur lång tid tar det att fylla badkaret med båda kranarna öppna om man har glömt proppen?</li>
+<li>En saftblandning på 6 liter innehåller 30 % koncentrat. Hur många liter vatten ska man hälla i för att blandningen ska innehålla 20 % koncentrat?</li>
+<li>★ Jag är dubbelt så gammal som du var när jag var lika gammal som du är nu. Tillsammans är vi 63 år. Hur gamla är vi?</li>
+</ol></div>
+</section>
+
+<!-- ============ Facit ============ -->
+<section class="blad facit">
+<div class="facitrubrik"><h2>Facit – Balansmetoden</h2><span>Svar</span></div>
+
+<h2 class="del">1 Ekvationer med en variabel</h2>
+<div class="svarlista sex">
+<div><span class="nr">a)</span>\(x=5\)</div><div><span class="nr">b)</span>\(x=7\)</div><div><span class="nr">c)</span>\(x=7\)</div><div><span class="nr">d)</span>\(x=7\)</div><div><span class="nr">e)</span>\(z=8\)</div><div><span class="nr">f)</span>\(x=35\)</div><div><span class="nr">g)</span>\(x=2{,}5\)</div><div><span class="nr">h)</span>\(x=6\)</div><div><span class="nr">i)</span>\(x=-3\)</div><div><span class="nr">j)</span>\(y=5\)</div><div><span class="nr">k)</span>\(y=3\)</div><div><span class="nr">l)</span>\(x=4\)</div><div><span class="nr">m)</span>\(x=-2\)</div><div><span class="nr">n)</span>\(x=-3\)</div><div><span class="nr">o)</span>\(x=6\)</div><div><span class="nr">p)</span>\(x=0\)</div>
+</div>
+
+<h2 class="del">2 Ekvationer med nämnare</h2>
+<div class="svarlista fem">
+<div><span class="nr">a)</span>\(x=18\)</div><div><span class="nr">b)</span>\(x=24\)</div><div><span class="nr">c)</span>\(x=12\)</div><div><span class="nr">d)</span>\(x=7\)</div><div><span class="nr">e)</span>\(x=9\)</div><div><span class="nr">f)</span>\(x=4\)</div><div><span class="nr">g)</span>\(x=15\)</div><div><span class="nr">h)</span>\(x=12\)</div><div><span class="nr">i)</span>\(x=5\)</div><div><span class="nr">j)</span>\(x=5\)</div>
+</div>
+
+<h2 class="del">3 Distributiva lagen i ekvationer</h2>
+<div class="svarlista tre">
+<div><span class="nr">a)</span>\(y=14\)</div><div><span class="nr">b)</span>\(x=6\)</div><div><span class="nr">c)</span>\(y=5\)</div><div><span class="nr">d)</span>\(x=27\)</div><div><span class="nr">e)</span>\(z=5\)</div><div><span class="nr">f)</span>\(y=7\)</div><div><span class="nr">g)</span>\(x=5\)</div><div><span class="nr">h)</span>\(x=10\)</div><div><span class="nr">i)</span>\(x=5\) (\(x^2\) tar ut varandra)</div><div><span class="nr">j)</span>\(x=5\) (\(3x+6=21\))</div><div><span class="nr">k)</span>t.ex. \(3(y+4)=y+8\)</div>
+</div>
+
+<h2 class="del">4 Ekvationer med potenser</h2>
+<div class="svarlista tre">
+<div><span class="nr">a)</span>\(x=\pm 7\)</div><div><span class="nr">b)</span>\(x=\pm 3\)</div><div><span class="nr">c)</span>\(x=\pm 7\)</div><div><span class="nr">d)</span>\(x=\pm 3\)</div><div><span class="nr">e)</span>\(x=\pm 6\)</div><div><span class="nr">f)</span>\(x=\pm 4\)</div><div><span class="nr">g)</span>\(x=\pm\sqrt{10}\approx\pm 3{,}16\)</div><div><span class="nr">h)</span>\(x=0\) (en lösning)</div><div><span class="nr">i)</span>Saknar lösning</div><div><span class="nr">j)</span>\(x=3\) (en lösning)</div>
+</div>
+
+<h2 class="del">5 Lös ut en variabel ur en formel</h2>
+<div class="svarlista fyra">
+<div><span class="nr">a)</span>\(h=\dfrac{A}{b}\), 6 cm</div>
+<div><span class="nr">b)</span>\(b=\dfrac{2A}{h}\), 7 cm</div>
+<div><span class="nr">c)</span>\(s=vt\), \(t=\dfrac{s}{v}\), 3 h</div>
+<div><span class="nr">d)</span>\(C=\dfrac{F-32}{1{,}8}\), 10 °C</div>
+<div><span class="nr">e)</span>\(b=\dfrac{O-2h}{2}\), 9 cm</div>
+<div><span class="nr">f)</span>\(h=\dfrac{2A}{a+b}\), 9 cm</div>
+<div><span class="nr">g)</span>\(x=\dfrac{y-m}{k}\), \(x=5\)</div>
+<div><span class="nr">h)</span>\(F=\dfrac{9C}{5}+32\), \(-40\) °F</div>
+</div>
+
+<h2 class="del">6 Från text till ekvation</h2>
+<div class="svarlista tre">
+<div><span class="nr">a)</span>\(x+5\)</div><div><span class="nr">b)</span>\(\dfrac{x}{2}\) eller \(0{,}5x\)</div><div><span class="nr">c)</span>\(4(x-3)\)</div><div><span class="nr">d)</span>\(1{,}2x\)</div><div><span class="nr">e)</span>\(3x+3\)</div><div><span class="nr">f)</span>\(0{,}7x\)</div>
+</div>
+<div class="svarlista tva">
+<div><span class="nr">g)</span>\(3x+7=40\). Talet är 11.</div>
+<div><span class="nr">h)</span>\(5(x-4)=3x\). Talet är 10.</div>
+<div><span class="nr">i)</span>\(\dfrac{x}{3}+\dfrac{x}{2}=10\). Talet är 12.</div>
+<div><span class="nr">j)</span>\(x+(x+3)=29\). Lisa 13 år, Omar 16 år.</div>
+<div><span class="nr">k)</span>\(3x+49=169\). En bok kostar 40 kr.</div>
+<div><span class="nr">l)</span>\(\dfrac{x}{4}+45=80\). Hon hade 140 kr.</div>
+<div><span class="nr">m)</span>\(x+9=2x-3\). Talen är 12 och 24.</div>
+<div><span class="nr">n)</span>\(3x+5x=64\). Talen är 24 och 40.</div>
+<div><span class="nr">o)</span>\(2x+2(x+5)=46\). 9 cm bred och 14 cm lång.</div>
+<div><span class="nr">p)</span>\(x+2x+(x+20)=180\). 40°, 80° och 60°.</div>
+<div><span class="nr">q)</span>\(30x+45(20-x)=720\). 12 barn och 8 vuxna.</div>
+<div><span class="nr">r)</span>\(x+(x+1)+(x+2)=81\). 26, 27 och 28.</div>
+</div>
+
+<h2 class="del">7 Åldersuppgifter</h2>
+<div class="svarlista tre">
+<div><span class="nr">a)</span>De är lika gamla.</div>
+<div><span class="nr">b)</span>Lovisa är dubbelt så gammal.</div>
+<div><span class="nr">c)</span>Kalle är hälften så gammal (som b).</div>
+<div><span class="nr">d)</span>Lovisa är hälften så gammal.</div>
+<div><span class="nr">e)</span>För 3 år sedan var Lovisa 3 gånger så gammal.</div>
+<div><span class="nr">f)</span>Om 5 år är Kalle 3 gånger så gammal.</div>
+</div>
+<div class="svarlista tva">
+<div><span class="nr">g)</span>Skillnaden är 44 år. \(x+44=2x\). Jag är 44 år.</div>
+<div><span class="nr">h)</span>Skillnaden är 30 år. \(x+30=3x\). Jag är 15 år.</div>
+<div><span class="nr">i)</span>Systern var 2 år, så skillnaden är 6 år. Hon är 34 år.</div>
+<div><span class="nr">j)</span>\(4x+5=3(x+5)\) ger \(x=10\). Mamma var 30 år när Jana föddes.</div>
+<div><span class="nr">k)</span>\(5x+7=3(x+7)\) ger \(x=7\). Pappa var 28 år.</div>
+<div><span class="nr">l)</span>\(3x+7=2(x+7)\) ger \(x=7\). Brodern var 14 år.</div>
+<div><span class="nr">m)</span>\(32+t=(4+t)+(1+t)\) ger \(t=27\). Julie är 59 år.</div>
+</div>
+
+<h2 class="del">8 Procent och förändringsfaktor</h2>
+<div class="svarlista tre">
+<div><span class="nr">a)</span>\(0{,}8x=640\). 800 kr.</div>
+<div><span class="nr">b)</span>\(0{,}15x=30\). 200 kr.</div>
+<div><span class="nr">c)</span>\(0{,}35x=140\). 400 elever.</div>
+<div><span class="nr">d)</span>\(0{,}75x=150\). 200 medlemmar.</div>
+<div><span class="nr">e)</span>\(1{,}03x=46\,350\). 45 000 personer.</div>
+<div><span class="nr">f)</span>\(1{,}2x-400=656\). 880 kr.</div>
+<div><span class="nr">g)</span>\(0{,}8(x+300)=1{,}1x\). 880 kr.</div>
+<div><span class="nr">h)</span>\(1{,}3\cdot 1{,}5x=8\,424\). 4 320 kr.</div>
+<div><span class="nr">i)</span>\(2x+3\cdot 0{,}7x=1\,025\). 250 kr.</div>
+<div><span class="nr">j)</span>\(1{,}2(x+4)=1{,}8x\). 8, 12, 14,4 %.</div>
+</div>
+
+<h2 class="del">9 Utmaningar</h2>
+<div class="svarlista fem">
+<div><span class="nr">a)</span>20 %</div><div><span class="nr">b)</span>30 bananer</div><div><span class="nr">c)</span>15 gånger</div>
+<div><span class="nr">d)</span>Kl. 11.00</div><div><span class="nr">e)</span>90 cm</div><div><span class="nr">f)</span>3 år</div>
+<div><span class="nr">g)</span>450 m</div><div><span class="nr">h)</span>2,4 min</div><div><span class="nr">i)</span>3 liter</div><div><span class="nr">j)</span>36 och 27 år</div>
+</div>
+</section>
+
+<script>
+// Matematiken: KaTeX ritar allt mellan \( \) och \[ \] (vänsterställt).
+renderMathInElement(document.body, { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }],
+  fleqn: true, throwOnError: false });
+</script>
+</body>
+</html>
